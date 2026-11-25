@@ -1,0 +1,41 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+api_keys.txt
+secrets.json
+
+# Runtime / generated media and caches
+outputs/
+.cache/
+*.mp4
+*.mov
+*.m4v
+*.mp3
+*.wav
+*.m4a
+*.flac
+
+# Logs
+*.log
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
