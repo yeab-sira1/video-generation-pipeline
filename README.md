@@ -47,7 +47,7 @@ Keep `.env` local; it is ignored by Git. Leave API key entries empty unless you 
 | `MUSIC_PROVIDER` | `mock` | Music provider name |
 | `NARRATION_PROVIDER` | `mock` | Narration provider name |
 
-The application loads `.env` through `python-dotenv` in its existing configuration loader. Only the local `mock` provider is implemented. Real provider names produce a clear `ProviderNotConfigured` error; setting an API key does not enable an integration or make provider calls.
+The settings above apply to the separate `heritage_pipeline` planning framework. It loads `.env` through `python-dotenv` and currently implements only the local `mock` provider; selecting a real provider there produces a clear `ProviderNotConfigured` error. The direct `pipeline` commands and provider smoke scripts are separate integrations and use the explicit credentials listed below.
 
 | Expected environment variable | Intended stage |
 |---|---|
@@ -56,7 +56,14 @@ The application loads `.env` through `python-dotenv` in its existing configurati
 | `MUSIC_API_KEY` | Music provider |
 | `NARRATION_API_KEY` | Narration/voice provider |
 
-These are reserved stage-level names for future adapters, not credentials for any currently implemented vendor. No provider-specific key names or integrations are established in this repository; an adapter must document and read the appropriate credential from the environment, never hardcode it. If an adapter requires a different or shared credential, update this table and `.env.example` to match that provider's documented configuration.
+These generic names are reserved for future `heritage_pipeline` stage adapters; they are not the credentials used by the direct provider integrations.
+
+| Environment variable | Used by |
+|---|---|
+| `GEMINI_API_KEY` | Direct Gemini narration and provider smoke scripts |
+| `CLOUDFLARE_API_TOKEN` | Direct Cloudflare Workers AI keyframes and image smoke test |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare Workers AI keyframes and image smoke test |
+| `KAGGLE_API_TOKEN` | Historical Kaggle GPU probe only; not used for music generation |
 
 ## Dry run
 
@@ -83,9 +90,17 @@ The direct renderer uses the existing `outputs/narration/<SHOT_ID>.wav` files an
 python -m pipeline.assemble --placeholders
 ```
 
-`--placeholders` makes a local gray still for every shot, including shots with unselected keyframes, and renders both MP4 exports. This is the safe preview command while keyframes are being reviewed. Once approved keyframes are in `outputs/keyframes/shots/`, run `python -m pipeline.assemble` to use them; missing shots still get explicit placeholder stills. Add `--force` to rebuild cached clips and exports. Each shot clip is cached independently, so rerunning after a shot failure does not re-render completed clips.
+`--placeholders` makes a local gray still for every shot, including shots with unselected keyframes, and renders both MP4 exports. This is the safe preview command while keyframes are being reviewed. `python -m pipeline.assemble` requires a real keyframe for every shot and fails before rendering if any are missing. Add `--force` to rebuild cached clips and exports. Each shot clip is cached independently, so rerunning after a shot failure does not re-render completed clips.
 
-The renderer burns in wrapped English subtitles, mixes the narration with `outputs/music/music.wav` when present (otherwise the `PLACEHOLDER_low_drone.wav` bed), applies voice ducking and loudness normalization, and adds the storyboard's exact AI-disclosure text on a 3-second black end card. The storyboard's existing 4-second end-card setting is left unchanged; the renderer uses 3 seconds to meet the current 2–3 second rendering requirement. FFmpeg and ffprobe command durations and results are appended to `runs.jsonl`. Output files are written under `outputs/shots/`, `outputs/subtitles/`, and `outputs/final/`.
+The renderer burns in wrapped English subtitles, mixes narration with the file selected by `music.selected_path` in `storyboard.json` (or uses `outputs/music/music.wav` and then the placeholder bed if no path is selected), applies voice ducking and loudness normalization, and adds the storyboard's exact AI-disclosure text on a black end card. Its duration is read from `export.end_card.duration_s` (currently 4 seconds). Update `music.selected_path` to the chosen ACE-Step WAV after copying it into the repository. FFmpeg and ffprobe command durations and results are appended to `runs.jsonl`. Output files are written under `outputs/shots/`, `outputs/subtitles/`, and `outputs/final/`.
+
+The chosen character portraits are recorded in [`keyframe_selections.json`](keyframe_selections.json). The FLUX REST input accepts prompt and steps, not reference images, so shots use the storyboard's selected-character wording rather than image-conditioned references. S05 remains an existing candidate, not an approved final keyframe. Run `python -m pipeline.keyframe_preview` to create centered 9:16 and 16:9 crops of current character and shot keyframes under `outputs/keyframes/previews/`; this is local FFmpeg processing and makes no provider calls.
+
+### ACE-Step music candidates in Colab
+
+Open [`notebooks/music_colab.ipynb`](notebooks/music_colab.ipynb) in Google Colab and select a GPU runtime. Upload the repository's `storyboard.json` when prompted, run the setup and configuration cells, review the printed prompt and metadata, then explicitly set `RUN_CANDIDATES = True` to generate three 60-second candidates. The default is disabled. WAV files, `candidates.json`, and `candidate_log.jsonl` are saved to Google Drive. Listen and choose a candidate, copy it into `outputs/music/`, and update `music.selected_path`; do not treat the placeholder as a selected score. The notebook has not been run.
+
+The nine requested shot keyframes S01-S04 and S06-S10 have been generated; visual review still found prompt-compliance issues. S05 remains an unselected candidate, and the selected music path is still the placeholder. Do not assemble a final film until S05 and the music are selected.
 
 ## Selective stages and regeneration
 
@@ -119,7 +134,7 @@ Semantic validation additionally requires:
 
 ### Current storyboard status
 
-`storyboard.json` (“The Fingerprint of the Scar”) passed the existing validation and dry-run checks and is approved for the next production stage as a fictional, non-identifiable portrayal. Its ten shots total about 80 seconds; the storyboard retains its four-second end-card setting. This approval does not claim consent or approve a later identifiable portrayal. Provider-backed generation is not part of the local FFmpeg renderer.
+`storyboard.json` (“The Fingerprint of the Scar”) passed the existing validation and dry-run checks and is approved for the next production stage as a synthetic depiction based on the confirmed family experience. [ETHICS.md](ETHICS.md) records the father's agreement to public storytelling and AI-generated character depictions, and the author's agreement to AI representation. No real-person photographs or voice samples were generation inputs. This approval does not extend consent beyond the recorded scope. The ten shots total about 80 seconds; the storyboard retains its four-second end-card setting. Provider-backed generation is not part of the local FFmpeg renderer.
 
 ## Outputs
 
@@ -161,9 +176,9 @@ Google's current TTS documentation lists both Amharic and English as supported. 
 
 Cloudflare states: “Our free allocation allows anyone to use a total of 10,000 Neurons per day at no charge.” This allowance is shared by Workers AI requests and resets daily at 00:00 UTC. The FLUX model is priced in Neurons, so this does not establish that an individual account has remaining free allocation. See the [FLUX model page](https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/), [pricing page](https://developers.cloudflare.com/workers-ai/platform/pricing/), and [REST API guide](https://developers.cloudflare.com/workers-ai/get-started/rest-api/).
 
-### Kaggle GPU probe
+### Historical Kaggle GPU probe (not used for music generation)
 
-The official [Kaggle CLI](https://github.com/Kaggle/kaggle-api/blob/main/docs/kernels.md) can push and run notebooks; see its [kernel metadata format](https://github.com/Kaggle/kaggle-api/blob/main/docs/kernels_metadata.md). The supplied notebook reports the assigned GPU model, VRAM, and free disk space; it does not load or run Wan 2.2. With the Kaggle CLI installed (Python 3.11+), a local `.env` containing `KAGGLE_API_TOKEN`, and your own Kaggle kernel ID and title, run:
+Kaggle is not being used for music generation. The following GPU environment probe is retained as historical tooling only. The official [Kaggle CLI](https://github.com/Kaggle/kaggle-api/blob/main/docs/kernels.md) can push and run notebooks; see its [kernel metadata format](https://github.com/Kaggle/kaggle-api/blob/main/docs/kernels_metadata.md). The supplied notebook reports the assigned GPU model, VRAM, and free disk space; it does not load or run Wan 2.2.
 
 ```powershell
 python -m scripts.run_kaggle_gpu_probe --kernel-id YOUR_USERNAME/gpu-environment-probe --title "GPU Environment Probe"

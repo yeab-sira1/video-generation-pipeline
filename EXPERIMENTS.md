@@ -1,0 +1,12 @@
+# Experiment Tracking
+
+This log summarizes recorded generation and local-render evidence. It does not imply that candidate images or placeholder exports are approved final assets.
+
+| Date | Stage | Recorded result | Evidence | Status |
+|---|---|---|---|---|
+| 2026-11-25 to 2026-11-26 | Gemini TTS | `runs.jsonl` records 15 successful and 2 failed TTS requests; all ten per-shot narration WAV files currently exist. | `runs.jsonl`; `outputs/narration/`; `outputs/timing.json` | Audio exists; audience feedback revisions remain planned until verified. |
+| 2026-11-26 | FLUX keyframes | 18 successful keyframe requests and 1 failed keyframe request are recorded across the character candidates, the existing S05 candidate, and the nine newly generated shot images. Each requested shot S01-S04 and S06-S10 completed in one call. | `runs.jsonl`; `outputs/keyframes/shots/`; `keyframe_selections.json` | S05 remains an unselected candidate (`seed_applied: false`). The REST endpoint does not accept reference images; character wording comes from the storyboard. Visual review: S03 lacks the prompted elder hands in the foreground; S04 shows part of the healer's face; S06 and S07 do not visibly show the required temple scars. Review before approval; no prompts or story text were changed. |
+| 2026-11-26 | Placeholder film preview | Both local preview exports measured 83.042 s, -14.5 LUFS, and -1.0 dBFS true peak. The previews use placeholder keyframes and placeholder music. | `runs.jsonl`; `outputs/final/film_vertical.mp4`; `outputs/final/film_horizontal.mp4` | Preview only; not a real-keyframe render or visual audience test. |
+| 2026-11-26 | Keyframe crop previews | 18 current source images (8 character candidates and 10 shot images, including S05) produced 36 local 9:16/16:9 crops. | `runs.jsonl`; `outputs/keyframes/previews/` | Local FFmpeg previews only; no provider call. |
+| 2026-11-26 | ACE-Step music | The Colab notebook is prepared for three 60-second candidates but has not been run. No ACE-Step candidate is present in `outputs/music/`. | `notebooks/music_colab.ipynb`; `outputs/music/` | Pending manual Colab run and candidate selection. |
+| 2026-11-26 | Real-only assembly | The earlier real-only command stopped before rendering and listed nine missing keyframes; those nine were subsequently generated after approval. | Command output; later `runs.jsonl` entries | No final assembly was run; S05 is still a candidate and the selected music path is the placeholder. |
