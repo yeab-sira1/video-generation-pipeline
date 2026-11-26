@@ -42,18 +42,18 @@ No unconsented real people are depicted or voiced. Synthetic audio/SFX and AI-ge
 
 | Model | Used for | Licence | Source checked |
 |---|---|---|---|
-| Gemini 3.8 Flash | Text generation and pipeline research | Google API and Gemini API terms govern use; the terms state that Google does not claim ownership of generated original content; they do not publish a standalone open-model licence | [Gemini API Additional Terms](https://ai.google.dev/gemini-api/terms) |
-| Gemini TTS | Stock-voice Amharic and English narration | Google API and Gemini API terms govern use; no voice-cloning licence or real-person voice licence applies | [Gemini API Additional Terms](https://ai.google.dev/gemini-api/terms), [speech generation documentation](https://ai.google.dev/gemini-api/docs/speech-generation) |
-| FLUX.1 schnell on Cloudflare | Synthetic keyframe and image generation | FLUX.1 schnell model: Apache-2.0; Cloudflare-hosted use is also subject to the BFL terms linked from its model page | [Cloudflare model page](https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/), [FLUX.1 schnell model card](https://huggingface.co/black-forest-labs/FLUX.1-schnell), [BFL terms](https://bfl.ai/legal/terms-of-service) |
-| Wan 2.2 | Future moving-shot generation | Apache-2.0 | [Wan2.2 repository](https://github.com/Wan-Video/Wan2.2), [LICENSE.txt](https://github.com/Wan-Video/Wan2.2/blob/main/LICENSE.txt) |
-| ACE-Step 1.5 | Future music generation | MIT | [ACE-Step 1.5 repository](https://github.com/ace-step/ACE-Step-1.5), [LICENSE](https://raw.githubusercontent.com/ace-step/ACE-Step-1.5/main/LICENSE) |
-| FFmpeg | Final assembly and media processing | LGPL-2.1-or-later or GPL-2-or-later when GPL parts are used; the exact build configuration determines applicability | [FFmpeg licensing](https://ffmpeg.org/legal.html) |
+| Gemini 3.8 Flash | Text generation and pipeline research | Hosted service governed by Google Gemini API terms; no standalone open-model licence is published. **VERIFY** current terms for the intended use before further calls or publication. | [Gemini API Additional Terms](https://ai.google.dev/gemini-api/terms) |
+| Gemini TTS | Stock-voice Amharic and English narration | Hosted service governed by Google Gemini API terms, not an open-model licence; no real-person voice-cloning licence is used. **VERIFY** current TTS and output-use terms before publication. | [Gemini API Additional Terms](https://ai.google.dev/gemini-api/terms), [speech generation documentation](https://ai.google.dev/gemini-api/docs/speech-generation) |
+| FLUX.1 schnell on Cloudflare | Synthetic keyframe and image generation | Model weights are Apache-2.0; hosted use is also subject to Cloudflare and BFL terms. **VERIFY** applicable hosted-service, output, and attribution terms before publication. | [Cloudflare model page](https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/), [FLUX.1 schnell model card](https://huggingface.co/black-forest-labs/FLUX.1-schnell), [BFL terms](https://bfl.ai/legal/terms-of-service) |
+| ACE-Step 1.5 | Planned music generation; no candidate generated | Repository licence is MIT. **VERIFY** the exact checkpoint/weights and output terms before use; no ACE-Step output is included. | [ACE-Step 1.5 repository](https://github.com/ace-step/ACE-Step-1.5), [LICENSE](https://raw.githubusercontent.com/ace-step/ACE-Step-1.5/main/LICENSE) |
+| Wan 2.2 | Planned moving-shot generation; not used | Repository licence is Apache-2.0. **VERIFY** the exact checkpoint and terms before use. | [Wan2.2 repository](https://github.com/Wan-Video/Wan2.2), [LICENSE.txt](https://github.com/Wan-Video/Wan2.2/blob/main/LICENSE.txt) |
+| FFmpeg | Final assembly and media processing | LGPL-2.1-or-later; GPL-2-or-later may apply when GPL components are included. **VERIFY** the installed build configuration before redistribution. | [FFmpeg licensing](https://ffmpeg.org/legal.html) |
 
-Before publication, record the exact provider/model version and the applicable terms used for each generated asset. [UNVERIFIED] items must be resolved from current official documentation before generation or release.
+Before publication, record the exact provider/model version and applicable terms used for each generated asset. Resolve every **VERIFY** item from current official documentation; inspect the installed FFmpeg build with `ffmpeg -version`.
 
 ## Labelling plan
 
-- Place the AI end card in the film for 2-3 seconds.
+- Burn in the exact storyboard AI-disclosure end card for its configured 4 seconds.
 - Switch on the platform AI-generated-content label when posting.
 - Leave watermarks and provenance metadata intact.
 
