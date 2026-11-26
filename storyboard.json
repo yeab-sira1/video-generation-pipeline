@@ -62,6 +62,9 @@
     "prompt": "Original instrumental score blending sparse traditional Ethiopian krar and low string drone with a restrained emotional pulse that builds quiet determination and drops out abruptly before a stark finish, no vocals",
     "mood": "Somber, reflective, and disciplined",
     "instrumental": true,
+    "bpm": null,
+    "keyscale": "",
+    "selected_path": "outputs/music/PLACEHOLDER_low_drone.wav",
     "timing_status": "provisional_until_radio_cut",
     "cues": [
       {

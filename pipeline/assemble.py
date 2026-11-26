@@ -21,8 +21,8 @@ from .shots import (
 )
 
 
+ROOT = Path(__file__).resolve().parents[1]
 FPS = 24
-END_CARD_DURATION_S = 3.0
 SUBTITLE_MAX_CHARS = 40
 VOICE_TARGET_LUFS = -23
 SIDECHAIN_THRESHOLD = 0.02
@@ -37,6 +37,25 @@ class FilmAssemblyError(RuntimeError):
     pass
 
 
+def _end_card_duration_s(storyboard: dict[str, Any]) -> float:
+    try:
+        value = storyboard["export"]["end_card"]["duration_s"]
+    except (KeyError, TypeError) as exc:
+        raise FilmAssemblyError(
+            "Storyboard export.end_card.duration_s is required."
+        ) from exc
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(float(value))
+        or value <= 0
+    ):
+        raise FilmAssemblyError(
+            "Storyboard export.end_card.duration_s must be a positive finite number."
+        )
+    return float(value)
+
+
 @dataclass(frozen=True)
 class RenderMetrics:
     aspect: str
@@ -44,6 +63,7 @@ class RenderMetrics:
     duration_s: float
     integrated_lufs: float
     true_peak_dbfs: float
+    end_card_duration_s: float
     cache_hit: bool
 
 
@@ -112,6 +132,7 @@ def _ass_content(
     timing: list[dict[str, Any]],
     width: int,
     height: int,
+    end_card_duration_s: float,
 ) -> str:
     safe_width = min(width, height * 9 / 16)
     safe_area_margin = (width - safe_width) / 2 + safe_width * 0.05
@@ -180,7 +201,7 @@ def _ass_content(
     disclosure_text = r"\N".join(_escape_ass_text(line) for line in disclosure_lines)
     lines.append(
         "Dialogue: 0,"
-        f"{_ass_time(shot_start)},{_ass_time(shot_start + END_CARD_DURATION_S)},"
+        f"{_ass_time(shot_start)},{_ass_time(shot_start + end_card_duration_s)},"
         f"Disclosure,,0,0,0,,{disclosure_text}"
     )
     return "\n".join(lines) + "\n"
@@ -194,11 +215,12 @@ def build_audio_filter(
     timing: list[dict[str, Any]],
     music_index: int,
     total_shot_duration_s: float,
+    end_card_duration_s: float,
     narration_start_index: int = 0,
 ) -> str:
     if not timing:
         raise ValueError("Audio assembly requires at least one shot.")
-    full_duration = total_shot_duration_s + END_CARD_DURATION_S
+    full_duration = total_shot_duration_s + end_card_duration_s
     filters: list[str] = []
     voice_labels: list[str] = []
     for index, entry in enumerate(timing):
@@ -225,7 +247,7 @@ def build_audio_filter(
         + f"concat=n={len(timing)}:v=0:a=1[voice]"
     )
     filters.append(
-        f"[voice]apad=pad_dur={END_CARD_DURATION_S:.6f},"
+        f"[voice]apad=pad_dur={end_card_duration_s:.6f},"
         f"atrim=duration={full_duration:.6f},"
         "asplit=2[voice_sc][voice_mix]"
     )
@@ -256,6 +278,7 @@ def _build_video_filter(
     height: int,
     fps: int,
     subtitles_path: Path,
+    end_card_duration_s: float,
 ) -> str:
     filters = [
         f"[{index}:v]setpts=PTS-STARTPTS[v{index}]"
@@ -266,7 +289,7 @@ def _build_video_filter(
         f"{clip_labels}concat=n={clip_count}:v=1:a=0[shots]"
     )
     filters.append(
-        f"[{card_input_index}:v]trim=duration={END_CARD_DURATION_S:.6f},"
+        f"[{card_input_index}:v]trim=duration={end_card_duration_s:.6f},"
         "setpts=PTS-STARTPTS[card]"
     )
     filters.append("[shots][card]concat=n=2:v=1:a=0[full]")
@@ -287,13 +310,14 @@ def _assembly_key(
     narration_paths: list[Path],
     music_path: Path,
     aspect: str,
+    end_card_duration_s: float,
 ) -> str:
     payload = {
         "storyboard": storyboard,
         "timing": timing,
         "aspect": aspect,
         "fps": FPS,
-        "end_card_duration_s": END_CARD_DURATION_S,
+        "end_card_duration_s": end_card_duration_s,
         "clips": [
             {"shot_id": clip.shot_id, "sha256": sha256_file(clip.path)}
             for clip in clips
@@ -428,12 +452,19 @@ def render_export(
     total_shot_duration = sum(
         float(entry["shot_duration_needed_s"]) for entry in timing
     )
-    full_duration = total_shot_duration + END_CARD_DURATION_S
+    end_card_duration_s = _end_card_duration_s(storyboard)
+    full_duration = total_shot_duration + end_card_duration_s
     subtitles_dir = outputs_dir / "subtitles"
     subtitles_dir.mkdir(parents=True, exist_ok=True)
     subtitles_path = subtitles_dir / f"{aspect}.ass"
     subtitles_path.write_text(
-        _ass_content(storyboard, timing, width, height),
+        _ass_content(
+            storyboard,
+            timing,
+            width,
+            height,
+            end_card_duration_s,
+        ),
         encoding="utf-8",
     )
 
@@ -448,6 +479,7 @@ def render_export(
         narration_paths,
         music_path,
         aspect,
+        end_card_duration_s,
     )
     cache_hit = False
     if output.is_file() and metadata_path.is_file() and not force:
@@ -470,7 +502,7 @@ def render_export(
                 "-f",
                 "lavfi",
                 "-t",
-                f"{END_CARD_DURATION_S:.6f}",
+                f"{end_card_duration_s:.6f}",
                 "-i",
                 f"color=c=black:s={width}x{height}:r={fps}",
                 "-filter_complex",
@@ -481,12 +513,14 @@ def render_export(
                     height,
                     fps,
                     subtitles_path,
+                    end_card_duration_s,
                 )
                 + ";"
                 + build_audio_filter(
                     timing,
                     music_index,
                     total_shot_duration,
+                    end_card_duration_s,
                     narration_start_index=clip_count,
                 ),
                 "-map",
@@ -546,11 +580,33 @@ def render_export(
         duration_s=duration_s,
         integrated_lufs=integrated_lufs,
         true_peak_dbfs=true_peak_dbfs,
+        end_card_duration_s=end_card_duration_s,
         cache_hit=cache_hit,
     )
 
 
-def _select_music(outputs_dir: Path, total_duration_s: float, ffmpeg: str) -> Path:
+def _select_music(
+    storyboard: dict[str, Any],
+    outputs_dir: Path,
+    total_duration_s: float,
+    ffmpeg: str,
+) -> Path:
+    music = storyboard.get("music", {})
+    selected_path = music.get("selected_path") if isinstance(music, dict) else None
+    if selected_path is not None:
+        if not isinstance(selected_path, str) or not selected_path.strip():
+            raise FilmAssemblyError(
+                "Storyboard music.selected_path must be a non-empty path or null."
+            )
+        configured_path = Path(selected_path)
+        if not configured_path.is_absolute():
+            configured_path = ROOT / configured_path
+        if not configured_path.is_file():
+            raise FilmAssemblyError(
+                f"Storyboard-selected music file not found: {configured_path}"
+            )
+        return configured_path
+
     music_path = outputs_dir / "music" / "music.wav"
     if music_path.is_file():
         return music_path
@@ -600,11 +656,7 @@ def make_film(
     total_shot_duration = sum(
         float(entry["shot_duration_needed_s"]) for entry in timing
     )
-    music_path = _select_music(
-        outputs_dir,
-        total_shot_duration + END_CARD_DURATION_S,
-        ffmpeg,
-    )
+    end_card_duration_s = _end_card_duration_s(storyboard)
     clips = build_shots(
         storyboard,
         outputs_dir=outputs_dir,
@@ -613,6 +665,12 @@ def make_film(
         force=force,
         placeholders=placeholders,
         log_path=log_path,
+    )
+    music_path = _select_music(
+        storyboard,
+        outputs_dir,
+        total_shot_duration + end_card_duration_s,
+        ffmpeg,
     )
 
     narration_paths = [
@@ -670,7 +728,7 @@ def main(argv: list[str] | None = None) -> int:
         print(str(exc), file=sys.stderr)
         return 1
 
-    print(f"End card duration: {END_CARD_DURATION_S:.3f}s")
+    print(f"End card duration: {metrics[0].end_card_duration_s:.3f}s")
     for result in metrics:
         cache_state = "cache hit" if result.cache_hit else "rendered"
         print(

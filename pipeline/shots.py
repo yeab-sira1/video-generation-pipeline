@@ -244,12 +244,30 @@ def build_shots(
     if selected_shot_id is not None and selected_shot_id not in shot_ids:
         raise ShotPipelineError(f"Unknown shot ID: {selected_shot_id}")
 
+    keyframe_dir = keyframe_dir or outputs_dir / "keyframes" / "shots"
+    selected_ids = (
+        [selected_shot_id]
+        if selected_shot_id is not None
+        else shot_ids
+    )
+    if not placeholders:
+        missing_keyframes = [
+            shot_id
+            for shot_id in selected_ids
+            if _find_keyframe(shot_id, keyframe_dir) is None
+        ]
+        if missing_keyframes:
+            raise ShotPipelineError(
+                "Missing real keyframes for shots: "
+                + ", ".join(missing_keyframes)
+                + f" (looked in {keyframe_dir}). Use --placeholders only for previews."
+            )
+
     timing_entries = load_timing(
         timing_path or outputs_dir / "timing.json",
         shot_ids,
     )
     timings_by_id = {entry["shot_id"]: entry for entry in timing_entries}
-    keyframe_dir = keyframe_dir or outputs_dir / "keyframes" / "shots"
     formats = storyboard.get("export", {}).get("formats", {})
     fps = int(storyboard.get("export", {}).get("fps", FPS))
     if fps != FPS:
@@ -270,6 +288,10 @@ def build_shots(
         source = None if placeholders else _find_keyframe(shot_id, keyframe_dir)
         uses_placeholder = source is None
         if source is None:
+            if not placeholders:
+                raise ShotPipelineError(
+                    f"Missing real keyframe for shot {shot_id}."
+                )
             source = _make_placeholder(shot_id, outputs_dir, ffmpeg, log_path)
 
         for aspect in ("vertical", "horizontal"):

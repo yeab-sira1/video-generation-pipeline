@@ -10,11 +10,19 @@ import pytest
 
 from pipeline import media
 from pipeline.assemble import (
+    FilmAssemblyError,
+    _end_card_duration_s,
+    _select_music,
     build_audio_filter,
     render_export,
     wrap_subtitle_text,
 )
-from pipeline.shots import build_shots, direction_for_order, zoompan_filter
+from pipeline.shots import (
+    ShotPipelineError,
+    build_shots,
+    direction_for_order,
+    zoompan_filter,
+)
 
 
 def _write_ppm(path: Path, width: int = 16, height: int = 16) -> None:
@@ -57,9 +65,20 @@ def _small_storyboard() -> dict:
                 "vertical": {"width": 64, "height": 96},
                 "horizontal": {"width": 96, "height": 64},
             },
-            "end_card": {"ai_disclosure": "AI-generated test disclosure."},
+            "end_card": {
+                "duration_s": 4,
+                "ai_disclosure": "AI-generated test disclosure.",
+            },
         },
     }
+
+
+def test_end_card_duration_comes_from_storyboard():
+    assert _end_card_duration_s(
+        {"export": {"end_card": {"duration_s": 4}}}
+    ) == 4.0
+    with pytest.raises(FilmAssemblyError, match="duration_s is required"):
+        _end_card_duration_s({"export": {"end_card": {}}})
 
 
 def test_wrap_subtitles_into_at_most_two_lines_of_40_characters():
@@ -92,10 +111,13 @@ def test_audio_filter_has_air_ducking_and_final_normalization():
         ],
         music_index=2,
         total_shot_duration_s=1.7,
+        end_card_duration_s=4.0,
         narration_start_index=1,
     )
 
     assert "apad=pad_dur=0.700000" in graph
+    assert "apad=pad_dur=4.000000" in graph
+    assert "atrim=duration=5.700000" in graph
     assert "sidechaincompress=threshold=0.02:ratio=6:attack=300:release=1500" in graph
     assert "loudnorm=I=-14:TP=-1" in graph
     assert "duration=first" in graph
@@ -175,6 +197,69 @@ def test_shot_clips_render_and_cache_independently(tmp_path):
     assert all(record["stage"].startswith("shots.render.") for record in records)
 
 
+def test_real_only_shot_build_reports_all_missing_keyframes(tmp_path):
+    outputs = tmp_path / "outputs"
+    timing_path = outputs / "timing.json"
+    timing_path.parent.mkdir(parents=True, exist_ok=True)
+    timing_path.write_text(
+        json.dumps(
+            {
+                "shots": [
+                    {
+                        "shot_id": "S01",
+                        "narration_duration_s": 0.3,
+                        "shot_duration_needed_s": 0.5,
+                    },
+                    {
+                        "shot_id": "S02",
+                        "narration_duration_s": 0.4,
+                        "shot_duration_needed_s": 0.6,
+                    },
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    storyboard = _small_storyboard()
+    storyboard["shots"].append({"id": "S02"})
+
+    with pytest.raises(
+        ShotPipelineError,
+        match="Missing real keyframes for shots: S01, S02",
+    ):
+        build_shots(
+            storyboard,
+            outputs_dir=outputs,
+            timing_path=timing_path,
+            ffmpeg="ffmpeg",
+        )
+
+    assert not (outputs / "keyframes" / "placeholders").exists()
+
+
+def test_music_selection_uses_storyboard_path_and_does_not_fallback(tmp_path):
+    selected = tmp_path / "candidate.wav"
+    selected.write_bytes(b"selected music")
+    default_music = tmp_path / "outputs" / "music" / "music.wav"
+    default_music.parent.mkdir(parents=True)
+    default_music.write_bytes(b"default music")
+
+    assert _select_music(
+        {"music": {"selected_path": str(selected)}},
+        tmp_path / "outputs",
+        60.0,
+        "ffmpeg",
+    ) == selected
+
+    with pytest.raises(FilmAssemblyError, match="Storyboard-selected music file not found"):
+        _select_music(
+            {"music": {"selected_path": str(tmp_path / "missing.wav")}},
+            tmp_path / "outputs",
+            60.0,
+            "ffmpeg",
+        )
+
+
 def test_temporary_export_has_subtitles_end_card_and_measured_duration(tmp_path):
     ffmpeg = shutil.which("ffmpeg")
     ffprobe = shutil.which("ffprobe")
@@ -228,7 +313,8 @@ def test_temporary_export_has_subtitles_end_card_and_measured_duration(tmp_path)
     )
 
     assert metrics.path.is_file()
-    assert metrics.duration_s == pytest.approx(3.5, abs=0.15)
+    assert metrics.duration_s == pytest.approx(4.5, abs=0.15)
+    assert metrics.end_card_duration_s == 4.0
     assert math.isfinite(metrics.integrated_lufs)
     assert math.isfinite(metrics.true_peak_dbfs)
     subtitle_file = outputs / "subtitles" / "vertical.ass"
