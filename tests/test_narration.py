@@ -70,7 +70,7 @@ def test_generate_shot_logs_and_caches_success(tmp_path, monkeypatch):
     assert not was_cached
     assert len(calls) == 1
     assert calls[0]["status"] == "ok"
-    assert calls[0]["params"]["voice"] == "Sulafat"
+    assert calls[0]["params"]["voice"] == "am-et-assistant-1"
     assert "Amharic test text" not in json.dumps(calls[0])
 
     cached_path, cached_duration, was_cached = narration.generate_shot(

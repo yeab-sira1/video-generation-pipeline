@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STORYBOARD_PATH = ROOT / "storyboard.json"
 OUTPUT_DIR = ROOT / "outputs" / "narration"
 MODEL = "gemini-3.8-flash-tts"
-VOICE = "Sulafat"
+VOICE = "am-et-assistant-1"
 MAX_ATTEMPTS = 3
 
 
