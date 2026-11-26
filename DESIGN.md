@@ -66,9 +66,18 @@ This test documents feedback on the radio cut before visual generation only. It 
 
 ## 7. User test 2: near-final cut
 
-Not performed.
+**Viewers:** 2 people from the intended audience.
 
-| Date | Viewer (first name or initials + relation) | What they said | What I will change |
-|---|---|---|---|
+**Viewing method:** The film was shown on a mobile phone.
+
+**Their words, as reported by the creator:**
+
+- "inspiring and motivating"
+- "the sadness on the characters' faces is incredible"
+- "the motivation and the burden were visible in the boy's eyes"
+- Subtitles: "well placed"
+- "there was no scar on the father's face"
+
+**Change following the test:** The S06 and S07 image prompts were revised to put their existing scar wording first. The images have not been regenerated in this task, so the visual result of the prompt change is unverified.
 
 ## 8. Storyboard changes caused by tests

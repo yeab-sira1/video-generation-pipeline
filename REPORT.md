@@ -9,23 +9,30 @@ exports.
 
 ## What the audience said and what changed
 
-The radio-cut test included at least three listeners from the intended
-audience. Their feedback was consolidated; no exact participant count,
-identities, dates, or individual quotations were recorded. All understood the
-story of a boy reflecting on his father's struggles, struggling to motivate
-himself, and facing responsibility for continuing the family legacy. They
-reported motivation, curiosity, and sadness. The narration was generally
-natural, the scar was memorable, and “ስማ ራሴ” and “ጅራፉን ትቀምሳለህ” stood out.
-They considered the story very good overall once the audio issues are
-corrected.
+**Radio-cut test:** At least three listeners from the intended audience gave
+consolidated feedback; no exact participant count, identities, dates, or
+individual quotations were recorded. All understood the boy's reflection on
+his father's struggles, his difficulty motivating himself, and his
+responsibility for continuing the family legacy. They reported motivation,
+curiosity, and sadness. The narration was generally natural, the scar was
+memorable, and “ስማ ራሴ” and “ጅራፉን ትቀምሳለህ” stood out. They considered the story
+very good overall once the audio issues are corrected.
 
 The reported audio issues were the town name (`በቶ`, not `ባቶ`), inconsistent
 narrator identity, and pronunciation of the closing line
-`እና በሰነፍክበት ቅጽበት ያ የደፈረሰው ጠባሳ ይጠራል`. The planned narration
-corrections were not implemented. No story or Amharic text was changed in this
-finalization. Production-state changes were recording the selected keyframes,
-disabling music because no score exists, and keeping the end-card disclosure
-accurate to the voice-only film.
+`እና በሰነፍክበት ቅጽበት ያ የደፈረሰው ጠባሳ ይጠራል`.
+
+**Second visual test:** 2 people from the intended audience saw the film on a
+mobile phone. Their reported words were: “inspiring and motivating”; “the
+sadness on the characters' faces is incredible”; “the motivation and the
+burden were visible in the boy's eyes”; subtitles were “well placed”; and
+“there was no scar on the father's face.”
+
+The second test led to a prompt-only scar fix attempt: the existing scar
+wording was moved to the start of the S06 and S07 image prompts. Those images
+have not been regenerated in this task, so the visual result is unverified.
+The planned narration corrections were not implemented. No story or Amharic
+text was changed.
 
 ## Hardest problem and how it was handled
 
@@ -65,8 +72,9 @@ No ceiling work is documented in the repository evidence.
   has no music.
 - **Narration:** The corrections planned after the radio-cut feedback were not
   implemented.
-- **Audience testing:** The visual film was not audience-tested; no second user
-  test took place.
+- **Audience testing:** Two intended-audience viewers saw the visual film on a
+  mobile phone. The S06/S07 prompt change has not been followed by a new
+  audience review, so the scar fix's effectiveness is unverified.
 - **Character consistency:** The FLUX endpoint did not support keyframe seeds
   or reference-image inputs. Character consistency therefore rests on using
   the same wording in prompts, not on seed reproducibility or image
@@ -74,7 +82,8 @@ No ceiling work is documented in the repository evidence.
 
 ## What I would build next
 
-Implement and verify the planned narration corrections, listen to the complete
-revised radio cut, and then run an audience test of the visual film. Add a
-score only after Colab is available or an approved music file is supplied.
-These are next steps, not completed work.
+After explicit approval, regenerate only S06 and S07, check whether the scar
+is visible, and ask for another visual review. Separately, implement and verify
+the planned narration corrections and listen to the complete revised radio
+cut. Add a score only after Colab is available or an approved music file is
+supplied. These are next steps, not completed work.
