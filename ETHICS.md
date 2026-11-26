@@ -5,24 +5,26 @@
 <a id="consent-father-story-and-ai-depiction"></a>
 ### Father: story and fictional AI depiction
 
-The father has agreed to his story being told and shown publicly, including through a fictional AI character representing the story. This does not authorize an identifiable likeness or voice reproduction. No real person's likeness or voice is used.
+The father has agreed to his story being told and shown publicly, including AI-generated character depictions of him at age 15 and in the present, with bilateral temple scars. The visuals are generated character depictions, not real-person photographs or scanned likenesses.
 
 | Field | Status |
 |---|---|
-| How consent was given | [TO BE FILLED BY USER] |
-| When consent was given | [TO BE FILLED BY USER] |
+| How consent was given | Verbal discussion by phone, covering the public story and the AI-generated character depictions described above |
+| When consent was given | 2026-11-25 |
+| Who documented the consent | not recorded |
+| Where the private record is kept | not recorded |
 
-Keep any private consent record outside this repository.
+Keep the private record outside this repository. Do not extend this consent beyond the story and depiction scope stated here.
 
 <a id="consent-narrator-ai-vo-and-depiction"></a>
 ### Narrator: fictional AI voice and depiction
 
-The author agrees to be represented by a fictional AI character. No real person's likeness or voice is used. Narration uses a stock Gemini TTS voice; it does not clone or imitate the author's voice.
+The author agrees to be represented by the fictional AI character `SON_PRESENT` and by synthetic Amharic narration using Gemini 3.8 Flash TTS. The character is AI-generated, not a real-person photograph or live-action recording. Narration uses a stock voice; it does not clone or imitate the author's voice.
 
 | Field | Status |
 |---|---|
-| How consent was given | [TO BE FILLED BY USER] |
-| When consent was given | [TO BE FILLED BY USER] |
+| How consent was given | Dated self-declaration in this file, authorizing the stated character depiction and synthetic narration |
+| When consent was given | 2026-11-26 |
 
 ## Voice
 
@@ -30,11 +32,11 @@ Narration uses a Gemini TTS stock voice. No real person's voice is cloned or imi
 
 ## Characters
 
-Character images and video shots are fictional, AI-generated people. No real person's likeness is intended. The story is inspired by a real family experience, but inspiration does not make a synthetic character an identifiable portrayal.
+Character images and video shots are AI-generated depictions based on the storyboard and confirmed story details. They are not real-person photographs or scanned likenesses. The traditional healer is a fictional character. No real-person voice is cloned or imitated.
 
 No real-person photographs, character reference images, voice recordings, or voice samples are generation inputs. Character appearance and voice are generated from the storyboard descriptions.
 
-The traditional healer is a fictional character.
+No unconsented real people are depicted or voiced. Synthetic audio/SFX and AI-generated characters are used throughout; do not introduce identifiable real individuals without documented consent.
 
 ## Licences
 
