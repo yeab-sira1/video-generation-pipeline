@@ -27,5 +27,27 @@
       }
     }
   },
+  "shot_retry_choices": {
+    "S03": {
+      "selected_attempt": 2,
+      "path": "outputs/keyframes/shots/S03_attempt02.jpg",
+      "canonical_path": "outputs/keyframes/shots/S03.jpg"
+    },
+    "S04": {
+      "selected_attempt": 3,
+      "path": "outputs/keyframes/shots/S04_attempt03.jpg",
+      "canonical_path": "outputs/keyframes/shots/S04.jpg"
+    },
+    "S06": {
+      "selected_attempt": 3,
+      "path": "outputs/keyframes/shots/S06_attempt03.jpg",
+      "canonical_path": "outputs/keyframes/shots/S06.jpg"
+    },
+    "S07": {
+      "selected_attempt": 1,
+      "path": "outputs/keyframes/shots/S07_attempt01.jpg",
+      "canonical_path": "outputs/keyframes/shots/S07.jpg"
+    }
+  },
   "reference_image_input_supported": false
 }

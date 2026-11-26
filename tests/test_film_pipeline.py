@@ -123,6 +123,26 @@ def test_audio_filter_has_air_ducking_and_final_normalization():
     assert "duration=first" in graph
 
 
+def test_audio_filter_can_render_voice_without_music():
+    graph = build_audio_filter(
+        [
+            {
+                "shot_id": "S01",
+                "narration_duration_s": 1.0,
+                "shot_duration_needed_s": 1.7,
+            }
+        ],
+        music_index=None,
+        total_shot_duration_s=1.7,
+        end_card_duration_s=4.0,
+    )
+
+    assert "sidechaincompress" not in graph
+    assert "amix=" not in graph
+    assert "loudnorm=I=-14:TP=-1" in graph
+    assert "apad=pad_dur=4.000000" in graph
+
+
 def test_media_command_logs_success_and_failure(tmp_path, monkeypatch):
     log_path = tmp_path / "runs.jsonl"
 
@@ -260,7 +280,25 @@ def test_music_selection_uses_storyboard_path_and_does_not_fallback(tmp_path):
         )
 
 
-def test_temporary_export_has_subtitles_end_card_and_measured_duration(tmp_path):
+def test_disabled_music_does_not_fall_back_to_existing_music(tmp_path):
+    outputs = tmp_path / "outputs"
+    music_dir = outputs / "music"
+    music_dir.mkdir(parents=True)
+    (music_dir / "music.wav").write_bytes(b"music")
+    (music_dir / "PLACEHOLDER_low_drone.wav").write_bytes(b"placeholder")
+
+    assert _select_music(
+        {"music": {"enabled": False, "selected_path": None}},
+        outputs,
+        60.0,
+        "ffmpeg",
+    ) is None
+
+
+@pytest.mark.parametrize("music_enabled", [True, False])
+def test_temporary_export_has_subtitles_end_card_and_measured_duration(
+    tmp_path, music_enabled
+):
     ffmpeg = shutil.which("ffmpeg")
     ffprobe = shutil.which("ffprobe")
     if ffmpeg is None or ffprobe is None:
@@ -295,9 +333,11 @@ def test_temporary_export_has_subtitles_end_card_and_measured_duration(tmp_path)
     narration_path = outputs / "narration" / "S01.wav"
     narration_path.parent.mkdir(parents=True, exist_ok=True)
     _write_tone(narration_path, 0.25, 440)
-    music_path = outputs / "music" / "music.wav"
-    music_path.parent.mkdir(parents=True, exist_ok=True)
-    _write_tone(music_path, 4.0, 110)
+    music_path = None
+    if music_enabled:
+        music_path = outputs / "music" / "music.wav"
+        music_path.parent.mkdir(parents=True, exist_ok=True)
+        _write_tone(music_path, 4.0, 110)
 
     metrics = render_export(
         _small_storyboard(),

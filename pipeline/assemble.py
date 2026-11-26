@@ -213,7 +213,7 @@ def _filter_path(path: Path) -> str:
 
 def build_audio_filter(
     timing: list[dict[str, Any]],
-    music_index: int,
+    music_index: int | None,
     total_shot_duration_s: float,
     end_card_duration_s: float,
     narration_start_index: int = 0,
@@ -249,8 +249,19 @@ def build_audio_filter(
     filters.append(
         f"[voice]apad=pad_dur={end_card_duration_s:.6f},"
         f"atrim=duration={full_duration:.6f},"
-        "asplit=2[voice_sc][voice_mix]"
+        + (
+            "asplit=2[voice_sc][voice_mix]"
+            if music_index is not None
+            else "asetpts=PTS-STARTPTS[voice_mix]"
+        )
     )
+    if music_index is None:
+        filters.append(
+            "[voice_mix]loudnorm="
+            f"I={FINAL_TARGET_LUFS}:TP={FINAL_TRUE_PEAK_DB}:LRA=11[aout]"
+        )
+        return ";".join(filters)
+
     filters.append(
         f"[{music_index}:a]aresample=48000,"
         "aformat=sample_fmts=fltp:channel_layouts=stereo,"
@@ -308,7 +319,7 @@ def _assembly_key(
     timing: list[dict[str, Any]],
     clips: list[ShotClip],
     narration_paths: list[Path],
-    music_path: Path,
+    music_path: Path | None,
     aspect: str,
     end_card_duration_s: float,
 ) -> str:
@@ -323,7 +334,7 @@ def _assembly_key(
             for clip in clips
         ],
         "narration": [sha256_file(path) for path in narration_paths],
-        "music_sha256": sha256_file(music_path),
+        "music_sha256": sha256_file(music_path) if music_path is not None else None,
         "audio_settings": {
             "voice_target_lufs": VOICE_TARGET_LUFS,
             "sidechain_threshold": SIDECHAIN_THRESHOLD,
@@ -418,7 +429,7 @@ def render_export(
     timing: list[dict[str, Any]],
     clips: list[ShotClip],
     narration_paths: list[Path],
-    music_path: Path,
+    music_path: Path | None,
     aspect: str,
     *,
     outputs_dir: Path = OUTPUTS_DIR,
@@ -437,7 +448,7 @@ def render_export(
     if not all(path.is_file() for path in narration_paths):
         missing = [str(path) for path in narration_paths if not path.is_file()]
         raise FilmAssemblyError("Missing narration audio: " + ", ".join(missing))
-    if not music_path.is_file():
+    if music_path is not None and not music_path.is_file():
         raise FilmAssemblyError(f"Music audio not found: {music_path}")
 
     try:
@@ -489,14 +500,15 @@ def render_export(
     if not cache_hit:
         temporary = output.with_name(f".{output.stem}.{cache_key[:12]}.tmp{output.suffix}")
         clip_count = len(ordered_clips)
-        music_index = clip_count * 2
-        card_index = music_index + 1
+        music_index = clip_count * 2 if music_path is not None else None
+        card_index = clip_count * 2 + int(music_path is not None)
         command = [ffmpeg, "-hide_banner", "-y"]
         for clip in ordered_clips:
             command.extend(["-i", str(clip.path)])
         for path in narration_paths:
             command.extend(["-i", str(path)])
-        command.extend(["-stream_loop", "-1", "-i", str(music_path)])
+        if music_path is not None:
+            command.extend(["-stream_loop", "-1", "-i", str(music_path)])
         command.extend(
             [
                 "-f",
@@ -590,9 +602,15 @@ def _select_music(
     outputs_dir: Path,
     total_duration_s: float,
     ffmpeg: str,
-) -> Path:
+) -> Path | None:
     music = storyboard.get("music", {})
     selected_path = music.get("selected_path") if isinstance(music, dict) else None
+    if isinstance(music, dict) and music.get("enabled") is False:
+        if selected_path is not None:
+            raise FilmAssemblyError(
+                "Disabled storyboard music must not set music.selected_path."
+            )
+        return None
     if selected_path is not None:
         if not isinstance(selected_path, str) or not selected_path.strip():
             raise FilmAssemblyError(

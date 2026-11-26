@@ -64,7 +64,8 @@
     "instrumental": true,
     "bpm": null,
     "keyscale": "",
-    "selected_path": "outputs/music/PLACEHOLDER_low_drone.wav",
+    "enabled": false,
+    "selected_path": null,
     "timing_status": "provisional_until_radio_cut",
     "cues": [
       {
@@ -311,7 +312,7 @@
     },
     "end_card": {
       "duration_s": 4,
-      "ai_disclosure": "AI-generated heritage short film: visuals, narration, and music were created with AI tools as part of the AI-Content Generation: The Heritage Short challenge."
+      "ai_disclosure": "AI-generated heritage short film: visuals and narration were created with AI tools as part of the AI-Content Generation: The Heritage Short challenge."
     }
   }
 }
