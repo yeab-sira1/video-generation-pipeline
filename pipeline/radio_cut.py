@@ -18,6 +18,7 @@ TIMING_PATH = OUTPUT_DIR / "timing.json"
 AIR_SECONDS = 0.7
 MIN_RUNTIME_SECONDS = 60
 MAX_RUNTIME_SECONDS = 90
+DURATION_TOLERANCE_SECONDS = 0.1
 
 
 class RadioCutError(RuntimeError):
@@ -25,11 +26,20 @@ class RadioCutError(RuntimeError):
 
 
 def _run(command: list[str]) -> subprocess.CompletedProcess[str]:
+    print(f"Running command argv: {command!r}", file=sys.stderr)
     result = subprocess.run(command, capture_output=True, text=True, check=False)
     if result.returncode:
         detail = result.stderr.strip() or result.stdout.strip() or "no command output"
         raise RadioCutError(f"Command failed ({result.returncode}): {detail}")
     return result
+
+
+def validate_mix_duration(actual_duration: float, narration_duration: float) -> None:
+    if actual_duration + DURATION_TOLERANCE_SECONDS < narration_duration:
+        raise RadioCutError(
+            f"Radio cut duration {actual_duration:.3f}s is shorter than total "
+            f"narration duration {narration_duration:.3f}s"
+        )
 
 
 def probe_duration(path: Path, ffprobe: str) -> float:
@@ -85,21 +95,28 @@ def create_timing(
 
 def write_placeholder_music(ffmpeg: str, duration: float) -> Path:
     PLACEHOLDER_MUSIC_PATH.parent.mkdir(parents=True, exist_ok=True)
-    _run(
+    command = [ffmpeg, "-y"]
+    for frequency in (55, 73, 110):
+        command.extend(
+            [
+                "-f",
+                "lavfi",
+                "-i",
+                f"sine=frequency={frequency}:sample_rate=48000:duration={duration:.6f}",
+            ]
+        )
+    command.extend(
         [
-            ffmpeg,
-            "-y",
-            "-f",
-            "lavfi",
-            "-i",
-            f"sine=frequency=55:sample_rate=48000:duration={duration:.6f}",
-            "-af",
-            "volume=0.02,lowpass=f=160",
+            "-filter_complex",
+            "[0:a][1:a][2:a]amix=inputs=3:normalize=0,volume=0.1,lowpass=f=160[out]",
+            "-map",
+            "[out]",
             "-c:a",
             "pcm_s16le",
             str(PLACEHOLDER_MUSIC_PATH),
         ]
     )
+    _run(command)
     return PLACEHOLDER_MUSIC_PATH
 
 
@@ -120,17 +137,18 @@ def _filter_complex(timing: list[dict[str, Any]], music_index: int, total: float
         "".join(voice_labels)
         + f"concat=n={len(timing)}:v=0:a=1[voice]"
     )
+    filters.append("[voice]asplit=2[voice_sc][voice_mix]")
     filters.append(
         f"[{music_index}:a]aresample=48000,"
         "aformat=sample_fmts=fltp:channel_layouts=stereo,"
         f"atrim=duration={total:.6f}[bed]"
     )
     filters.append(
-        "[bed][voice]sidechaincompress="
+        "[bed][voice_sc]sidechaincompress="
         "threshold=0.02:ratio=6:attack=300:release=1500[ducked]"
     )
     filters.append(
-        "[voice][ducked]amix=inputs=2:duration=first:dropout_transition=0,"
+        "[voice_mix][ducked]amix=inputs=2:duration=first:dropout_transition=0,"
         "loudnorm=I=-14:TP=-1:LRA=11[out]"
     )
     return ";".join(filters)
@@ -225,6 +243,8 @@ def main(argv: list[str] | None = None) -> int:
 
         build_radio_cut(ffmpeg, narration_paths, music_path, timing, total)
         actual_duration = probe_duration(RADIO_CUT_PATH, ffprobe)
+        narration_duration = sum(item["narration_duration_s"] for item in timing)
+        validate_mix_duration(actual_duration, narration_duration)
         print(f"Timing written: {TIMING_PATH.relative_to(ROOT)}")
         print(f"Radio cut written: {RADIO_CUT_PATH.relative_to(ROOT)}")
         print(f"Total duration: {actual_duration:.3f}s")
