@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "project": {
+    "title": "The Heritage Short - Placeholder",
+    "description": "A clearly marked example storyboard for replacing with a final heritage narrative.",
+    "target_audience": "PLACEHOLDER: describe the intended audience.",
+    "narration_language": "en",
+    "target_duration_s": 72,
+    "visual_style": "Documentary-inspired illustrative animation; respectful and restrained.",
+    "color_palette": ["#E7D7B7", "#5A7D7C", "#243746"],
+    "cinematic_direction": "Use measured camera movement, stable composition, and no sensationalism."
+  },
+  "characters": [
+    {
+      "id": "archive_guide",
+      "display_name": "Archive Guide",
+      "visual_description": "A fictional presenter shown only as a non-identifiable silhouette.",
+      "reference_images": [],
+      "continuity": "Keep the silhouette consistent and avoid adding identifiable facial features.",
+      "is_real_person": false,
+      "consent_record": null
+    }
+  ],
+  "music": {
+    "prompt": "Create an original, instrumental, restrained heritage-documentary score with sparse percussion and warm melodic tones.",
+    "mood": "reflective",
+    "instrumental": true,
+    "cues": [
+      {"id": "opening", "start_s": 0, "end_s": 18, "instruction": "Quiet opening bed."},
+      {"id": "closing", "start_s": 54, "end_s": 72, "instruction": "Gentle resolution with no melodic imitation."}
+    ]
+  },
+  "shots": [
+    {"id":"SHOT01","duration_s":12,"narrative_purpose":"Establish placeholder context.","location":"Illustrated archive interior","characters":["archive_guide"],"image_prompt":"PLACEHOLDER wide establishing image of a fictional archive interior.","motion_prompt":"Slow push-in; preserve text and objects as stable reference elements.","camera_movement":"Slow 4 percent push-in","narration":"This is placeholder narration for the opening of a heritage short.","english_subtitle":"This is placeholder narration for the opening of a heritage short.","sound_design":"Subtle room tone","seed":101},
+    {"id":"SHOT02","duration_s":12,"narrative_purpose":"Introduce the placeholder theme.","location":"Illustrated historical map","characters":[],"image_prompt":"PLACEHOLDER abstract historical map with clearly fictional labels.","motion_prompt":"Very slow lateral move across the map.","camera_movement":"Gentle left-to-right pan","narration":"The next section will introduce the selected story and its historical context.","english_subtitle":"The next section will introduce the selected story and its historical context.","sound_design":"Soft map-page texture","seed":102},
+    {"id":"SHOT03","duration_s":12,"narrative_purpose":"Present a placeholder human perspective.","location":"Illustrated community gathering","characters":["archive_guide"],"image_prompt":"PLACEHOLDER fictional community gathering rendered as respectful silhouette figures.","motion_prompt":"Hold the wide composition; add slight ambient movement.","camera_movement":"Locked-off wide shot","narration":"A final approved script will describe the people and traditions represented here.","english_subtitle":"A final approved script will describe the people and traditions represented here.","sound_design":"Low, distant ambience","seed":103},
+    {"id":"SHOT04","duration_s":12,"narrative_purpose":"Show a placeholder detail.","location":"Illustrated archive object table","characters":[],"image_prompt":"PLACEHOLDER close-up of fictional archival objects and handwritten-looking marks.","motion_prompt":"Subtle rack focus between objects.","camera_movement":"Slow rack focus","narration":"Objects, records, and memories can offer different points of view.","english_subtitle":"Objects, records, and memories can offer different points of view.","sound_design":"Minimal object texture","seed":104},
+    {"id":"SHOT05","duration_s":12,"narrative_purpose":"Transition toward reflection.","location":"Illustrated archive window","characters":["archive_guide"],"image_prompt":"PLACEHOLDER fictional silhouetted guide beside a large archive window.","motion_prompt":"Slowly pull back to reveal more of the room.","camera_movement":"Measured pull-back","narration":"Remembering is presented here as a continuing conversation.","english_subtitle":"Remembering is presented here as a continuing conversation.","sound_design":"Window ambience","seed":105},
+    {"id":"SHOT06","duration_s":12,"narrative_purpose":"Close the placeholder film.","location":"Illustrated archive doorway","characters":[],"image_prompt":"PLACEHOLDER quiet doorway with light, no identifiable real person.","motion_prompt":"Hold the final frame before a gentle dissolve.","camera_movement":"Locked-off closing shot","narration":"The completed Heritage Short will replace this placeholder before release.","english_subtitle":"The completed Heritage Short will replace this placeholder before release.","sound_design":"Music fade","seed":106}
+  ],
+  "export": {
+    "formats": {
+      "vertical": {"width":1080,"height":1920},
+      "horizontal":{"width":1920,"height":1080}
+    },
+    "fps":24,
+    "video_codec":"h264",
+    "audio_codec":"aac",
+    "subtitles":{"enabled":true,"language":"en"},
+    "end_card":{"duration_s":4,"ai_disclosure":"AI-assisted production - placeholder disclosure for review"}
+  }
+}
