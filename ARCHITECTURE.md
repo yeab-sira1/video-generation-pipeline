@@ -13,13 +13,13 @@
 
 Shot clips are cached independently using the keyframe content and render settings, so a failed shot can be retried without rebuilding other clips. The normal assembly command refuses missing real keyframes and does not silently substitute placeholders.
 
-The assembler first uses `music.selected_path` when it is set in `storyboard.json`; a missing configured file is an error. When that field is null or absent, it checks `outputs/music/music.wav`, then the clearly named placeholder bed. The current selected path points to the placeholder, not a chosen ACE-Step score.
+When `music.enabled` is false and `music.selected_path` is null, the assembler renders without music. Otherwise it uses `music.selected_path` when set; a missing configured file is an error. If no path is selected while music remains enabled, it checks `outputs/music/music.wav`, then the clearly named placeholder bed. Music is disabled in the current storyboard because no score is available.
 
 ## Music generation
 
-`notebooks/music_colab.ipynb` prepares three 60-second ACE-Step 1.5 candidates from storyboard music cues. It saves results and per-attempt metadata to Drive. The notebook defaults to generation disabled and has not been run; it does not make Gemini or Cloudflare calls.
+`notebooks/music_colab.ipynb` describes the intended generation of three 60-second ACE-Step 1.5 candidates from storyboard music cues and saving each result with metadata to Drive. Colab never connected, so ACE-Step was never run and no ACE-Step output exists. The notebook defaults to generation disabled and does not make Gemini or Cloudflare calls.
 
-Chosen character portraits are tracked in `keyframe_selections.json`. The FLUX REST input schema accepts only prompt and steps, not reference-image input; generated shot continuity is therefore guided by the storyboard character wording. `python -m pipeline.keyframe_preview` creates local centered crops for both storyboard aspect ratios under `outputs/keyframes/previews/`.
+Chosen character portraits are tracked in `keyframe_selections.json`. The FLUX REST input schema accepts prompt and steps, but not seeds or reference-image input; seed reproducibility and image conditioning are unsupported. Generated shot continuity is therefore guided by the storyboard character wording. `python -m pipeline.keyframe_preview` creates local centered crops for both storyboard aspect ratios under `outputs/keyframes/previews/`.
 
 ## Separate orchestration scaffold
 
