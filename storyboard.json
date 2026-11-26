@@ -126,7 +126,7 @@
     {
       "id": "S02",
       "duration_s": 7,
-      "motion_method": "wan_i2v",
+      "motion_method": "ken_burns",
       "narrative_purpose": "Show the 15-year-old father inside the dim hut suffering with eye trouble",
       "location": "Beto, Gofa Zone, Southern Ethiopia (interior dim grass hut)",
       "characters": [
@@ -162,7 +162,7 @@
     {
       "id": "S04",
       "duration_s": 8,
-      "motion_method": "wan_i2v",
+      "motion_method": "ken_burns",
       "narrative_purpose": "Demonstrate how the friction stick is spun on wood until the tip glows like an ember",
       "location": "Beto, Gofa Zone, Southern Ethiopia (hearth corner inside hut)",
       "characters": [
@@ -180,7 +180,7 @@
     {
       "id": "S05",
       "duration_s": 8,
-      "motion_method": "wan_i2v",
+      "motion_method": "ken_burns",
       "narrative_purpose": "Show the glowing ember-tipped stick approaching the temple in tight focus so the act is implied without graphic anatomy distortion",
       "location": "Beto, Gofa Zone, Southern Ethiopia (interior dim hut)",
       "characters": [
@@ -199,7 +199,7 @@
     {
       "id": "S06",
       "duration_s": 8,
-      "motion_method": "wan_i2v",
+      "motion_method": "ken_burns",
       "narrative_purpose": "Show the permanent healed scars on both temples of the older father and introduce the poverty and illiteracy fingerprint metaphor",
       "location": "Present day (natural light near window)",
       "characters": [
@@ -217,7 +217,7 @@
     {
       "id": "S07",
       "duration_s": 8,
-      "motion_method": "wan_i2v",
+      "motion_method": "ken_burns",
       "narrative_purpose": "Show the older father's lifelong hard physical work fading the scars rather than wiping them out completely",
       "location": "Highland setting at dusk",
       "characters": [
@@ -235,7 +235,7 @@
     {
       "id": "S08",
       "duration_s": 8,
-      "motion_method": "wan_i2v",
+      "motion_method": "ken_burns",
       "narrative_purpose": "Show the generational handoff of responsibility from the older father to the son",
       "location": "Home doorway at twilight",
       "characters": [
@@ -254,7 +254,7 @@
     {
       "id": "S09",
       "duration_s": 8,
-      "motion_method": "wan_i2v",
+      "motion_method": "ken_burns",
       "narrative_purpose": "Show the narrator's disciplined late-night effort",
       "location": "Addis Ababa study desk at night",
       "characters": [
@@ -272,7 +272,7 @@
     {
       "id": "S10",
       "duration_s": 9,
-      "motion_method": "wan_i2v",
+      "motion_method": "ken_burns",
       "narrative_purpose": "Deliver the final self-warning punchline before cutting to black and appending the 4-second AI disclosure end card",
       "location": "Dim room at night",
       "characters": [

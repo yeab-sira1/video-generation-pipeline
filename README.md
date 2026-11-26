@@ -75,6 +75,18 @@ python -m heritage_pipeline run --stage all
 
 Set `DRY_RUN=false` and configure a provider implementation before running outside mock mode. No real providers are shipped.
 
+## Local FFmpeg film render
+
+The direct renderer uses the existing `outputs/narration/<SHOT_ID>.wav` files and `outputs/timing.json`. It does not make provider or API calls. Install FFmpeg with `ffmpeg` and `ffprobe` on `PATH`, then run:
+
+```powershell
+python -m pipeline.assemble --placeholders
+```
+
+`--placeholders` makes a local gray still for every shot, including shots with unselected keyframes, and renders both MP4 exports. This is the safe preview command while keyframes are being reviewed. Once approved keyframes are in `outputs/keyframes/shots/`, run `python -m pipeline.assemble` to use them; missing shots still get explicit placeholder stills. Add `--force` to rebuild cached clips and exports. Each shot clip is cached independently, so rerunning after a shot failure does not re-render completed clips.
+
+The renderer burns in wrapped English subtitles, mixes the narration with `outputs/music/music.wav` when present (otherwise the `PLACEHOLDER_low_drone.wav` bed), applies voice ducking and loudness normalization, and adds the storyboard's exact AI-disclosure text on a 3-second black end card. The storyboard's existing 4-second end-card setting is left unchanged; the renderer uses 3 seconds to meet the current 2–3 second rendering requirement. FFmpeg and ffprobe command durations and results are appended to `runs.jsonl`. Output files are written under `outputs/shots/`, `outputs/subtitles/`, and `outputs/final/`.
+
 ## Selective stages and regeneration
 
 ```bash
@@ -107,7 +119,7 @@ Semantic validation additionally requires:
 
 ### Current storyboard status
 
-`storyboard.json` (“The Fingerprint of the Scar”) passed the existing validation and dry-run checks and is approved for the next production stage as a fictional, non-identifiable portrayal. Its ten shots total 80 seconds; the four-second end card brings the runtime to 84 seconds. This approval does not claim consent or approve a later identifiable portrayal. The current pipeline has no real provider integrations, so this is not approval to generate media through this repository.
+`storyboard.json` (“The Fingerprint of the Scar”) passed the existing validation and dry-run checks and is approved for the next production stage as a fictional, non-identifiable portrayal. Its ten shots total about 80 seconds; the storyboard retains its four-second end-card setting. This approval does not claim consent or approve a later identifiable portrayal. Provider-backed generation is not part of the local FFmpeg renderer.
 
 ## Outputs
 
@@ -122,7 +134,7 @@ outputs/
 runs.jsonl
 ```
 
-Mock output is test/local evidence only. Assembly currently refuses the default storyboard's enabled narration, subtitles, and end card rather than silently omitting those elements. It does not claim to render those features.
+The `heritage_pipeline` stage framework remains a provider-planning foundation and its assembly stage does not render the complete film. The separate root command `python -m pipeline.assemble` is the local FFmpeg renderer described above.
 
 ## Testing
 
