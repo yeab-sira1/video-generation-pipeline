@@ -20,7 +20,7 @@
   },
   "shot_character_choices": {
     "S05": {
-      "status": "existing candidate, not final",
+      "status": "promoted existing candidate as final keyframe",
       "characters": {
         "YOUNG_FATHER": 1,
         "HEALER_ELDER": 2

@@ -137,6 +137,86 @@ def test_shot_generation_keeps_seed_in_metadata_but_omits_unsupported_rest_field
     assert "test-token" not in runs_log.read_text(encoding="utf-8")
 
 
+def test_numbered_shot_retry_preserves_prior_asset_and_logs_attempt_number(
+    tmp_path, monkeypatch, storyboard
+):
+    image = png_image()
+    request_payloads = []
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return cloudflare_response(image)
+
+    def fake_urlopen(request, timeout):
+        request_payloads.append(json.loads(request.data.decode("utf-8")))
+        return Response()
+
+    outputs = tmp_path / "outputs" / "keyframes"
+    original = outputs / "shots" / "S05.jpg"
+    original.parent.mkdir(parents=True)
+    original.write_bytes(b"original")
+    runs_log = tmp_path / "runs.jsonl"
+    monkeypatch.setattr(keyframes, "ROOT", tmp_path)
+    original_append = keyframes.append_call
+    monkeypatch.setattr(
+        keyframes,
+        "append_call",
+        lambda **kwargs: original_append(**{**kwargs, "log_path": runs_log}),
+    )
+
+    shot = storyboard["shots"][0]
+    path = keyframes.generate_shot(
+        storyboard,
+        shot,
+        output_dir=outputs,
+        token="test-token",
+        account_id="test-account",
+        attempt_number=2,
+        urlopen=fake_urlopen,
+        sleep=lambda _: None,
+    )
+
+    assert path.name == "S05_attempt02.png"
+    assert original.read_bytes() == b"original"
+    assert request_payloads[0]["prompt"] == keyframes.build_shot_prompt(
+        storyboard, shot
+    )
+    assert "seed" not in request_payloads[0]
+    record = read_records(runs_log)[0]
+    assert record["params"]["attempt"] == 2
+    assert record["status"] == "ok"
+
+
+def test_numbered_shot_retry_refuses_to_overwrite_an_existing_uncached_asset(
+    tmp_path, storyboard
+):
+    outputs = tmp_path / "outputs" / "keyframes"
+    existing = outputs / "shots" / "S05_attempt02.jpg"
+    existing.parent.mkdir(parents=True)
+    existing.write_bytes(b"earlier retry")
+    calls = []
+
+    with pytest.raises(keyframes.KeyframeGenerationError, match="Refusing to overwrite"):
+        keyframes.generate_shot(
+            storyboard,
+            storyboard["shots"][0],
+            output_dir=outputs,
+            token="test-token",
+            account_id="test-account",
+            attempt_number=2,
+            urlopen=lambda *args, **kwargs: calls.append(args),
+        )
+
+    assert existing.read_bytes() == b"earlier retry"
+    assert calls == []
+
+
 def test_timeout_retry_is_logged_and_cache_prevents_another_call(
     tmp_path, monkeypatch, storyboard
 ):

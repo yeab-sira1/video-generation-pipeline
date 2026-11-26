@@ -410,6 +410,8 @@ def generate_asset(
     token: str,
     account_id: str,
     max_attempts: int,
+    attempt_offset: int = 0,
+    refuse_overwrite: bool = False,
     is_s05: bool = False,
     storyboard: dict[str, Any] | None = None,
     shot: dict[str, Any] | None = None,
@@ -420,6 +422,8 @@ def generate_asset(
         raise ValueError(
             f"{asset_id} prompt must contain 1-{MAX_PROMPT_CHARACTERS} characters"
         )
+    if attempt_offset < 0:
+        raise ValueError("attempt_offset must be non-negative")
     expected_key = cache_key(prompt, seed)
     cached = _cached_output(target_base, expected_key)
     if cached:
@@ -429,10 +433,23 @@ def generate_asset(
             True,
             (int(metadata["width"]), int(metadata["height"])),
         )
+    if refuse_overwrite:
+        existing = []
+        for suffix in (".jpg", ".png"):
+            image_path = target_base.with_suffix(suffix)
+            for path in (image_path, Path(f"{image_path}.json")):
+                if path.exists():
+                    existing.append(path)
+        if existing:
+            raise KeyframeGenerationError(
+                "Refusing to overwrite numbered attempt file(s): "
+                + ", ".join(str(path) for path in existing)
+            )
 
     active_prompt = prompt
     used_symbolic_fallback = False
-    for attempt in range(1, max_attempts + 1):
+    for attempt_index in range(1, max_attempts + 1):
+        attempt_number = attempt_offset + attempt_index
         started = time.perf_counter()
         try:
             image_data = _request_image(
@@ -457,7 +474,7 @@ def generate_asset(
                 prompt=active_prompt,
                 seed=seed,
                 asset_id=asset_id,
-                attempt=attempt,
+                attempt=attempt_number,
                 started=started,
                 status="error",
                 error=str(exc),
@@ -470,7 +487,7 @@ def generate_asset(
                 and not used_symbolic_fallback
                 and _is_moderation_refusal(exc)
             ):
-                if attempt == max_attempts:
+                if attempt_index == max_attempts:
                     raise KeyframeGenerationError(
                         f"S05 moderation refusal after {max_attempts} attempts: {exc}"
                     ) from exc
@@ -486,8 +503,8 @@ def generate_asset(
                     ) from exc
                 used_symbolic_fallback = True
                 continue
-            if exc.retryable and attempt < max_attempts:
-                sleep(RETRY_DELAY_SECONDS * (2 ** (attempt - 1)))
+            if exc.retryable and attempt_index < max_attempts:
+                sleep(RETRY_DELAY_SECONDS * (2 ** (attempt_index - 1)))
                 continue
             raise KeyframeGenerationError(str(exc)) from exc
         except Exception as exc:
@@ -495,7 +512,7 @@ def generate_asset(
                 prompt=active_prompt,
                 seed=seed,
                 asset_id=asset_id,
-                attempt=attempt,
+                attempt=attempt_number,
                 started=started,
                 status="error",
                 error=f"{type(exc).__name__}: {exc}",
@@ -511,7 +528,7 @@ def generate_asset(
             prompt=active_prompt,
             seed=seed,
             asset_id=asset_id,
-            attempt=attempt,
+            attempt=attempt_number,
             started=started,
             status="ok",
             error=None,
@@ -572,21 +589,33 @@ def generate_shot(
     output_dir: Path = OUTPUT_DIR,
     token: str,
     account_id: str,
+    attempt_number: int = 1,
     urlopen: Any = urllib.request.urlopen,
     sleep: Any = time.sleep,
 ) -> Path:
+    if not 1 <= attempt_number <= MAX_SHOT_ATTEMPTS:
+        raise ValueError(
+            f"attempt_number must be between 1 and {MAX_SHOT_ATTEMPTS}"
+        )
     prompt = build_shot_prompt(storyboard, shot)
     seed = shot.get("seed")
     if not isinstance(seed, int):
         raise ValueError(f"$.shots[{shot['id']}].seed must be an integer")
+    target_name = (
+        shot["id"]
+        if attempt_number == 1
+        else f"{shot['id']}_attempt{attempt_number:02d}"
+    )
     path, was_cached, dimensions = generate_asset(
         prompt=prompt,
         seed=seed,
-        target_base=output_dir / "shots" / shot["id"],
+        target_base=output_dir / "shots" / target_name,
         asset_id=shot["id"],
         token=token,
         account_id=account_id,
-        max_attempts=MAX_SHOT_ATTEMPTS,
+        max_attempts=MAX_SHOT_ATTEMPTS if attempt_number == 1 else 1,
+        attempt_offset=attempt_number - 1,
+        refuse_overwrite=attempt_number > 1,
         is_s05=shot["id"] == "S05",
         storyboard=storyboard,
         shot=shot,
@@ -624,7 +653,17 @@ def main(argv: list[str] | None = None) -> int:
         help="Generate two candidate reference portraits for every storyboard character",
     )
     selection.add_argument("--shot", help="Generate one shot keyframe by shot ID")
+    parser.add_argument(
+        "--attempt",
+        type=int,
+        default=1,
+        help="Shot attempt number (1-3); attempts 2 and 3 save to numbered files",
+    )
     args = parser.parse_args(argv)
+    if not 1 <= args.attempt <= MAX_SHOT_ATTEMPTS:
+        parser.error(f"--attempt must be between 1 and {MAX_SHOT_ATTEMPTS}")
+    if args.characters and args.attempt != 1:
+        parser.error("--attempt can only be used with --shot")
 
     load_dotenv(ROOT / ".env")
     token = os.getenv("CLOUDFLARE_API_TOKEN", "")
@@ -664,6 +703,7 @@ def main(argv: list[str] | None = None) -> int:
                 shots[0],
                 token=token,
                 account_id=account_id,
+                attempt_number=args.attempt,
             )
     except Exception as exc:
         print(redact(str(exc), (token, account_id)), file=sys.stderr)
