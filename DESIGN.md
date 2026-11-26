@@ -66,6 +66,8 @@ This test documents feedback on the radio cut before visual generation only. It 
 
 ## 7. User test 2: near-final cut
 
+Not performed.
+
 | Date | Viewer (first name or initials + relation) | What they said | What I will change |
 |---|---|---|---|
 

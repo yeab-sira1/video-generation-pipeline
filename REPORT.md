@@ -4,73 +4,77 @@
 
 The project is a short Amharic heritage film about a boy reflecting on his
 father's hardship and taking responsibility for continuing the family legacy.
-The intended audience is young Ethiopians. The same centered keyframes are
-rendered for mobile 9:16 and horizontal 16:9 viewing.
+The intended audience is young Ethiopians, with 9:16 mobile and 16:9 horizontal
+exports.
 
 ## What the audience said and what changed
 
-The radio-cut test involved at least three listeners from the intended
-audience; feedback was consolidated, with no exact count or individual
-responses recorded. All understood the boy's reflection on his father's
-struggles, his difficulty motivating himself, and the responsibility of
-continuing the family legacy. Reported emotions were motivation, curiosity,
-and sadness. The narration was generally natural, the scar was memorable, and
-“ስማ ራሴ” and “ጅራፉን ትቀምሳለህ” stood out. Listeners considered the story very
-good overall once the audio issues are corrected.
+The radio-cut test included at least three listeners from the intended
+audience. Their feedback was consolidated; no exact participant count,
+identities, dates, or individual quotations were recorded. All understood the
+story of a boy reflecting on his father's struggles, struggling to motivate
+himself, and facing responsibility for continuing the family legacy. They
+reported motivation, curiosity, and sadness. The narration was generally
+natural, the scar was memorable, and “ስማ ራሴ” and “ጅራፉን ትቀምሳለህ” stood out.
+They considered the story very good overall once the audio issues are
+corrected.
 
-The reported issues were the place name (`በቶ`, not `ባቶ`), inconsistent
+The reported audio issues were the town name (`በቶ`, not `ባቶ`), inconsistent
 narrator identity, and pronunciation of the closing line
-`እና በሰነፍክበት ቅጽበት ያ የደፈረሰው ጠባሳ ይጠራል`.
-The resulting narration revisions remain planned, not verified as complete;
-this finalization did not edit Amharic text or regenerate narration. For this
-submission render, the selected keyframe attempts are recorded in
-`keyframe_selections.json`, and music is disabled because no chosen score or
-candidate log is available. The AI end-card text names visuals and narration,
-not music, because the render has no music track.
+`እና በሰነፍክበት ቅጽበት ያ የደፈረሰው ጠባሳ ይጠራል`. The planned narration
+corrections were not implemented. No story or Amharic text was changed in this
+finalization. Production-state changes were recording the selected keyframes,
+disabling music because no score exists, and keeping the end-card disclosure
+accurate to the voice-only film.
 
-## Hardest problem and solution
+## Hardest problem and how it was handled
 
-The radio cut once measured 7.610 seconds despite ten narration files. In the
-small FFmpeg reproduction, concat and sidechain compression retained the full
-voice duration, while `amix=duration=first` reduced the result to the first
-0.250-second fixture; a repeated-label control did not truncate it. The exact
-command from the original 7.610-second run was not recorded, so that run's
-specific cause remains unknown. The fix splits the concatenated voice into
-separate sidechain and mix branches, with an integration test that checks the
-mix against total narration duration. Evidence and limits are in
-`FAILURES.md`.
+The radio cut once measured 7.610 seconds despite all ten narration files
+existing. In a three-file FFmpeg reproduction, concat alone measured 3.150000
+seconds and concat plus sidechain compression measured 3.149958 seconds.
+Adding `amix=duration=first` reduced the result to 0.250000 seconds; a
+repeated-label control did not truncate it. The original 7.610-second command
+was not recorded, so its specific cause remains unknown. The implementation
+splits the concatenated voice into separate sidechain and mix branches, and
+the integration test checks that the output preserves total narration
+duration. See [FAILURES.md](./FAILURES.md) and
+[tests/test_radio_cut.py](./tests/test_radio_cut.py).
 
-## Suggested practice that helped
+## A suggested practice that helped
 
-TODO: What practice helped, based on the creator's experience.
+TODO: Choose a practice that helped and explain why. Evidence options to review:
+per-call records in [runs.jsonl](./runs.jsonl), the duration regression test in
+[tests/test_radio_cut.py](./tests/test_radio_cut.py), or explicit asset choices
+in [keyframe_selections.json](./keyframe_selections.json).
 
-## Suggested practice that did not
+## A suggested practice that did not help
 
-TODO: What practice did not help, based on the creator's experience.
+TODO: Choose a practice that did not help and explain why. Evidence options to
+review: the Colab outage and missing music candidate in [FAILURES.md](./FAILURES.md)
+and [EXPERIMENTS.md](./EXPERIMENTS.md), or the measured placeholder-music
+problem in [FAILURES.md](./FAILURES.md). These are evidence options, not
+assumptions about your experience.
 
 ## Ceiling work
 
-Both current MP4 exports were measured at 84.041667 seconds, -14.3 LUFS, and
--1.0 dBFS true peak. The vertical export is H.264 1080x1920 at 24 fps; the
-horizontal export is H.264 1920x1080 at 24 fps. Both contain AAC narration,
-burned-in English subtitles, and the storyboard's four-second AI-disclosure
-end card. They are voice-only: no chosen music candidate was available.
+No ceiling work is documented in the repository evidence.
 
-The radio-cut test is the only audience-test evidence; the near-final visual
-film has not been audience-tested. Generated media and caches are Git-ignored,
-so a clean clone does not contain the narration, keyframes, timing file, or
-render caches required to reproduce these exports. In a local no-network clone,
-`python -m pipeline.assemble` exited before rendering because
-`outputs/timing.json` was absent.
+## Limitations
 
-## What I felt
+- **No score:** Colab never connected, so ACE-Step was never run and the film
+  has no music.
+- **Narration:** The corrections planned after the radio-cut feedback were not
+  implemented.
+- **Audience testing:** The visual film was not audience-tested; no second user
+  test took place.
+- **Character consistency:** The FLUX endpoint did not support keyframe seeds
+  or reference-image inputs. Character consistency therefore rests on using
+  the same wording in prompts, not on seed reproducibility or image
+  conditioning.
 
-TODO: The creator's feelings about the process and result.
+## What I would build next
 
-## What next
-
-Listen to the complete current exports, decide whether to implement and verify
-the planned narration revisions, and decide whether to resume music generation.
-Before sharing from a clean clone, provide the local source assets documented
-in `README.md`. Record the creator's practice reflections and feelings in the
-TODO sections above.
+Implement and verify the planned narration corrections, listen to the complete
+revised radio cut, and then run an audience test of the visual film. Add a
+score only after Colab is available or an approved music file is supplied.
+These are next steps, not completed work.
