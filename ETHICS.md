@@ -2,16 +2,27 @@
 
 ## Consent record
 
-The father has agreed to his story being told and shown publicly.
+<a id="consent-father-story-and-ai-depiction"></a>
+### Father: story and fictional AI depiction
+
+The father has agreed to his story being told and shown publicly, including through a fictional AI character representing the story. This does not authorize an identifiable likeness or voice reproduction. No real person's likeness or voice is used.
 
 | Field | Status |
 |---|---|
 | How consent was given | [TO BE FILLED BY USER] |
-| Date | [TO BE FILLED BY USER] |
-| Who recorded it | [TO BE FILLED BY USER] |
-| Where the private record is kept | [TO BE FILLED BY USER] |
+| When consent was given | [TO BE FILLED BY USER] |
 
-This entry is the permission to tell and publicly show the story. It is not authorization for an identifiable AI likeness or voice reproduction unless the private record expressly establishes that separate informed consent. Keep the private record outside this repository.
+Keep any private consent record outside this repository.
+
+<a id="consent-narrator-ai-vo-and-depiction"></a>
+### Narrator: fictional AI voice and depiction
+
+The author agrees to be represented by a fictional AI character. No real person's likeness or voice is used. Narration uses a stock Gemini TTS voice; it does not clone or imitate the author's voice.
+
+| Field | Status |
+|---|---|
+| How consent was given | [TO BE FILLED BY USER] |
+| When consent was given | [TO BE FILLED BY USER] |
 
 ## Voice
 
@@ -22,6 +33,8 @@ Narration uses a Gemini TTS stock voice. No real person's voice is cloned or imi
 Character images and video shots are fictional, AI-generated people. No real person's likeness is intended. The story is inspired by a real family experience, but inspiration does not make a synthetic character an identifiable portrayal.
 
 No real-person photographs, character reference images, voice recordings, or voice samples are generation inputs. Character appearance and voice are generated from the storyboard descriptions.
+
+The traditional healer is a fictional character.
 
 ## Licences
 

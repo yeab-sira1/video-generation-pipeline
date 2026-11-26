@@ -11,10 +11,6 @@ import jsonschema
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schemas" / "storyboard.schema.json"
 
 
-def _path(value: str) -> str:
-    return value if value.startswith("$") else f"$.{value}"
-
-
 def validate_storyboard(data: Any, schema_path: Path = SCHEMA_PATH) -> list[str]:
     errors: list[str] = []
 
@@ -112,6 +108,17 @@ def validate_storyboard(data: Any, schema_path: Path = SCHEMA_PATH) -> list[str]
                 f"$.shots: shot id numeric suffixes must be consecutive in order"
             )
 
+    base_seed = data.get("project", {}).get("base_seed") if isinstance(data.get("project"), dict) else None
+    if isinstance(base_seed, int) and not isinstance(base_seed, bool):
+        for index, shot in enumerate(shots):
+            if not isinstance(shot, dict):
+                continue
+            expected_seed = base_seed + index + 1
+            if shot.get("seed") != expected_seed:
+                errors.append(
+                    f"$.shots[{index}].seed: expected {expected_seed} from base_seed and 1-based shot order"
+                )
+
     character_ids = {
         character.get("id")
         for character in data.get("characters", [])
@@ -136,6 +143,20 @@ def validate_storyboard(data: Any, schema_path: Path = SCHEMA_PATH) -> list[str]
                 for cue in cues
                 if isinstance(cue, dict) and isinstance(cue.get("id"), str)
             }
+            shot_ids = {
+                shot.get("id")
+                for shot in shots
+                if isinstance(shot, dict) and isinstance(shot.get("id"), str)
+            }
+            for cue_index, cue in enumerate(cues):
+                if not isinstance(cue, dict):
+                    continue
+                for field in ("start_shot", "end_shot"):
+                    shot_id = cue.get(field)
+                    if shot_id is not None and shot_id not in shot_ids:
+                        errors.append(
+                            f"$.music.cues[{cue_index}].{field}: referenced shot '{shot_id}' does not exist"
+                        )
 
     for index, shot in enumerate(shots):
         if not isinstance(shot, dict):

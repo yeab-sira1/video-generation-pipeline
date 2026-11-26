@@ -14,6 +14,10 @@
         "target_audience": {"type": "string", "minLength": 1},
         "narration_language": {"type": "string", "minLength": 2},
         "target_duration_s": {"type": "number", "minimum": 60, "maximum": 90},
+        "narration_style": {"type": "string", "minLength": 1},
+        "tts_style": {"type": "string", "minLength": 1},
+        "base_seed": {"type": "integer"},
+        "seed_strategy": {"type": "string", "minLength": 1},
         "visual_style": {"type": "string", "minLength": 1},
         "color_palette": {"type": "array", "items": {"type": "string"}, "minItems": 1},
         "cinematic_direction": {"type": "string", "minLength": 1}
@@ -44,6 +48,7 @@
         "prompt": {"type": "string", "minLength": 1},
         "mood": {"type": "string", "minLength": 1},
         "instrumental": {"type": "boolean", "const": true},
+        "timing_status": {"type": "string"},
         "cues": {
           "type": "array",
           "items": {
@@ -53,6 +58,8 @@
               "id": {"type": "string"},
               "start_s": {"type": "number", "minimum": 0},
               "end_s": {"type": "number", "minimum": 0},
+              "start_shot": {"type": "string", "minLength": 1},
+              "end_shot": {"type": "string", "minLength": 1},
               "instruction": {"type": "string", "minLength": 1}
             }
           }
@@ -69,6 +76,7 @@
         "properties": {
           "id": {"type": "string", "minLength": 1},
           "duration_s": {"type": "number", "exclusiveMinimum": 0},
+          "motion_method": {"type": "string", "enum": ["wan_i2v", "ken_burns"]},
           "narrative_purpose": {"type": "string", "minLength": 1},
           "location": {"type": "string", "minLength": 1},
           "characters": {"type": "array", "items": {"type": "string"}},
@@ -78,7 +86,8 @@
           "narration": {"type": "string", "minLength": 1},
           "english_subtitle": {"type": "string", "minLength": 1},
           "sound_design": {"type": "string"},
-          "seed": {"type": ["integer", "null"]}
+          "seed": {"type": ["integer", "null"]},
+          "subtitle_chunks": {"type": "array", "items": {"type": "string"}}
         },
         "additionalProperties": true
       }
