@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heritage-short/storyboard.schema.json",
+  "type": "object",
+  "required": ["schema_version", "project", "characters", "music", "shots", "export"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1},
+    "project": {
+      "type": "object",
+      "required": ["title", "description", "target_audience", "narration_language", "target_duration_s", "visual_style", "color_palette", "cinematic_direction"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "description": {"type": "string", "minLength": 1},
+        "target_audience": {"type": "string", "minLength": 1},
+        "narration_language": {"type": "string", "minLength": 2},
+        "target_duration_s": {"type": "number", "minimum": 60, "maximum": 90},
+        "visual_style": {"type": "string", "minLength": 1},
+        "color_palette": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "cinematic_direction": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": true
+    },
+    "characters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "display_name", "visual_description", "is_real_person", "consent_record"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "display_name": {"type": "string", "minLength": 1},
+          "visual_description": {"type": "string", "minLength": 1},
+          "reference_images": {"type": "array", "items": {"type": "string"}},
+          "continuity": {"type": "string"},
+          "is_real_person": {"type": "boolean"},
+          "consent_record": {"type": ["string", "null"]}
+        },
+        "additionalProperties": true
+      }
+    },
+    "music": {
+      "type": "object",
+      "required": ["prompt", "mood", "instrumental"],
+      "properties": {
+        "prompt": {"type": "string", "minLength": 1},
+        "mood": {"type": "string", "minLength": 1},
+        "instrumental": {"type": "boolean", "const": true},
+        "cues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "start_s", "end_s", "instruction"],
+            "properties": {
+              "id": {"type": "string"},
+              "start_s": {"type": "number", "minimum": 0},
+              "end_s": {"type": "number", "minimum": 0},
+              "instruction": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "duration_s", "narrative_purpose", "location", "image_prompt", "motion_prompt", "camera_movement", "narration", "english_subtitle"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "duration_s": {"type": "number", "exclusiveMinimum": 0},
+          "narrative_purpose": {"type": "string", "minLength": 1},
+          "location": {"type": "string", "minLength": 1},
+          "characters": {"type": "array", "items": {"type": "string"}},
+          "image_prompt": {"type": "string", "minLength": 1},
+          "motion_prompt": {"type": "string", "minLength": 1},
+          "camera_movement": {"type": "string", "minLength": 1},
+          "narration": {"type": "string", "minLength": 1},
+          "english_subtitle": {"type": "string", "minLength": 1},
+          "sound_design": {"type": "string"},
+          "seed": {"type": ["integer", "null"]}
+        },
+        "additionalProperties": true
+      }
+    },
+    "export": {
+      "type": "object",
+      "required": ["formats", "fps", "video_codec", "audio_codec", "subtitles", "end_card"],
+      "properties": {
+        "formats": {
+          "type": "object",
+          "required": ["vertical", "horizontal"],
+          "properties": {
+            "vertical": {"type": "object", "required": ["width", "height"], "properties": {"width": {"const": 1080}, "height": {"const": 1920}}},
+            "horizontal": {"type": "object", "required": ["width", "height"], "properties": {"width": {"const": 1920}, "height": {"const": 1080}}}
+          }
+        },
+        "fps": {"type": "integer", "minimum": 1},
+        "video_codec": {"type": "string", "enum": ["h264"]},
+        "audio_codec": {"type": "string", "enum": ["aac"]},
+        "subtitles": {"type": "object", "required": ["enabled", "language"], "properties": {"enabled": {"type": "boolean"}, "language": {"type": "string"}}},
+        "end_card": {"type": "object", "required": ["duration_s", "ai_disclosure"], "properties": {"duration_s": {"type": "number", "exclusiveMinimum": 0}, "ai_disclosure": {"type": "string", "minLength": 1}}}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

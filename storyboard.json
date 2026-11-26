@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "project": {
+    "title": "The Fingerprint of the Scar",
+    "description": "A short heritage film narrated in Amharic with English subtitles about a father in Beto, Gofa Zone who suffered bilateral temple cauterization at age 15 due to poverty and lack of modern healthcare, his lifelong struggle to fade poverty's fingerprint, and the narrator accepting the burden of discipline to wipe it out completely.",
+    "target_audience": "Young Ethiopians",
+    "narration_language": "am",
+    "target_duration_s": 84,
+    "visual_style": "Grounded ethnographic realism with subtle 35mm film grain, natural skin textures, shallow depth of field, and warm firelight contrasted against cool shadows",
+    "color_palette": [
+      "earthy terracotta",
+      "charred wood charcoal",
+      "glowing ember orange",
+      "muted olive highland green",
+      "deep night shadow"
+    ],
+    "cinematic_direction": "Centered compositions safe for both 16:9 and 9:16 framing, deliberate pacing, cause-and-effect visual transitions, and zero generated text baked into image or video frames"
+  },
+  "characters": [
+    {
+      "id": "YOUNG_FATHER",
+      "display_name": "Father at Age 15",
+      "visual_description": "15-year-old Ethiopian boy from rural Beto in Gofa Zone, short cropped black hair, lean build, distressed expression, wearing a simple worn off-white homespun cotton tunic, no temple scars yet",
+      "reference_images": [],
+      "continuity": "Age 15 during events in Beto, Gofa; no temple scars prior to the traditional treatment; keep facial features and homespun tunic consistent across S02, S03, and S05",
+      "is_real_person": false,
+      "consent_record": "ETHICS.md#consent-father-story-and-ai-depiction"
+    },
+    {
+      "id": "OLDER_FATHER",
+      "display_name": "Father Today",
+      "visual_description": "Ethiopian man in his late 50s to early 60s with short salt-and-pepper hair, weathered skin, wearing a dark traditional cotton gabi over a simple collared shirt, with two small symmetrical healed circular burn scars on his left and right temples midway between each eye and ear",
+      "reference_images": [],
+      "continuity": "Always show both healed circular scars on the left and right temples between eye and ear, along with consistent salt-and-pepper hair, weathered face, and dark cotton gabi across S06, S07, and S08",
+      "is_real_person": false,
+      "consent_record": "ETHICS.md#consent-father-story-and-ai-depiction"
+    },
+    {
+      "id": "SON_PRESENT",
+      "display_name": "Narrator / Son",
+      "visual_description": "Young Ethiopian man in his early 20s with short black hair, focused and determined expression, wearing a dark hoodie, working late at a wooden desk",
+      "reference_images": [],
+      "continuity": "Consistent early-20s Ethiopian man with short black hair and dark hoodie across S08, S09, and S10; hand placement on desk in S09 matches hand placement on shoulder at end of S08",
+      "is_real_person": false,
+      "consent_record": "ETHICS.md#consent-narrator-ai-vo-and-depiction"
+    }
+  ],
+  "music": {
+    "prompt": "Original instrumental score blending sparse traditional Ethiopian krar and low string drone with a restrained emotional pulse that builds quiet determination and drops out abruptly before a stark finish, no vocals",
+    "mood": "Somber, reflective, and disciplined",
+    "instrumental": true,
+    "cues": [
+      {
+        "id": "M01",
+        "start_s": 0,
+        "end_s": 15,
+        "instruction": "Low restrained ambient drone and faint distant string texture supporting rural dawn tension"
+      },
+      {
+        "id": "M02",
+        "start_s": 15,
+        "end_s": 39,
+        "instruction": "Build subtle low rhythmic tension through the poverty context and friction-stick preparation, ending with a brief drop into quiet space"
+      },
+      {
+        "id": "M03",
+        "start_s": 39,
+        "end_s": 55,
+        "instruction": "Introduce a sparse somber melodic motif over sustained low strings reflecting lifelong labor and fading scars"
+      },
+      {
+        "id": "M04",
+        "start_s": 55,
+        "end_s": 74,
+        "instruction": "Transition into a focused, steady rhythmic pulse driving forward through the generational handoff and late-night work"
+      },
+      {
+        "id": "M05",
+        "start_s": 74,
+        "end_s": 80,
+        "instruction": "Drop music out abruptly just before the final warning line so the closing words land in near-silence before a sharp low impact on the cut to black"
+      }
+    ]
+  },
+  "shots": [
+    {
+      "id": "S01",
+      "duration_s": 8,
+      "narrative_purpose": "Establish rural Beto, Gofa setting at dawn and hint at unseen pain inside the thatched house",
+      "location": "Beto, Gofa Zone, Southern Ethiopia (exterior thatched hut at dawn)",
+      "characters": [],
+      "image_prompt": "Cinematic wide medium shot at misty dawn of a traditional rural Southern Ethiopian thatched grass-roof mud hut surrounded by green enset plants in Gofa highlands, thin woodsmoke rising through the dry grass roof, moody cool morning light, 35mm film photography, natural textures, center-framed composition, photorealistic",
+      "motion_prompt": "Slow subtle push-in toward the thatched grass hut as pale woodsmoke gently rises and drifts from the grass roof in the morning breeze",
+      "camera_movement": "slow push-in",
+      "narration": "አባቴ ነው። ደቡብ ኢትዮጵያ ውስጥ፣ ጎፋ ዞን በቶ በምትባል ትንሽዬ ገጠር ውስጥ ነው የተወለደው።",
+      "english_subtitle": "That is my father. He was born in a small village called Beto, in Gofa Zone, Southern Ethiopia.",
+      "sound_design": "Ambience: rural highland morning wind and soft hearth fire crackle. SFX: distant muffled pained cry of a teenager inside the hut (synthetic SFX). Mix: keep ambience and distant cry under clear Amharic narration.",
+      "seed": null
+    },
+    {
+      "id": "S02",
+      "duration_s": 7,
+      "narrative_purpose": "Show the 15-year-old father inside the dim hut suffering with eye trouble",
+      "location": "Beto, Gofa Zone, Southern Ethiopia (interior dim grass hut)",
+      "characters": [
+        "YOUNG_FATHER"
+      ],
+      "image_prompt": "Intimate medium close-up inside a dim traditional rural Ethiopian wood-and-mud hut, a 15-year-old Ethiopian boy with short black hair wearing a worn off-white homespun cotton tunic, squinting in discomfort with watery irritated eyes, warm orange hearth firelight on his face, subtle smoke haze in air, shallow depth of field, 35mm cinema still, center framed",
+      "motion_prompt": "Gentle handheld breathing motion as the 15-year-old boy blinks painfully and winces slightly in the flickering orange firelight while fine smoke drifts slowly",
+      "camera_movement": "gentle handheld micro-movement",
+      "narration": "በልጅነቱ፣ ዓይኑ አስቸግሮት ነበር።",
+      "english_subtitle": "In his youth, his eyes were failing him.",
+      "sound_design": "Ambience: smoky interior hearth crackle and soft breath. Mix: duck ambience and music cue M01 beneath narration; add post-production age label 15 ዓመት | Age 15.",
+      "seed": null
+    },
+    {
+      "id": "S03",
+      "duration_s": 8,
+      "narrative_purpose": "Show household poverty and lack of educated or modern medical help leading to traditional treatment",
+      "location": "Beto, Gofa Zone, Southern Ethiopia (interior humble mud-and-wood home)",
+      "characters": [
+        "YOUNG_FATHER"
+      ],
+      "image_prompt": "Cinematic medium shot inside a humble impoverished rural Ethiopian mud hut, packed earth floor, traditional clay water pot, three-stone hearth with glowing embers, weathered elder hands resting on knees in foreground, a 15-year-old Ethiopian boy in a worn off-white homespun cotton tunic sitting softly out of focus in the background, warm dim firelight, documentary realism, 35mm film grain",
+      "motion_prompt": "Slow lateral camera drift across the dim hut interior as hearth embers glow softly and warm shadows shift across the earthen wall",
+      "camera_movement": "slow lateral drift",
+      "narration": "ነገር ግን ድህነት በነገሠበትና አንድም የተማረ ሰው በሌለበት ቤት ውስጥ ነበር የተወለደው። እና ባህላዊ የህክምና ዘዴ መከተል ነበረበት ለአይኑ።",
+      "english_subtitle": "But he was born into a home ruled by poverty, without a single educated person—so he had to undergo traditional treatment for his eyes.",
+      "sound_design": "Ambience: quiet interior room tone with low ember warmth. Mix: keep narration clear over music cue M02; verify TTS pacing on longer sentence.",
+      "seed": null
+    },
+    {
+      "id": "S04",
+      "duration_s": 8,
+      "narrative_purpose": "Demonstrate how the friction stick is spun on wood until the tip glows like an ember",
+      "location": "Beto, Gofa Zone, Southern Ethiopia (hearth corner inside hut)",
+      "characters": [],
+      "image_prompt": "Extreme close-up of weathered Ethiopian hands spinning a short rounded wooden stick vertically against a dry notched piece of wood to create friction fire, thin wisp of smoke rising and the wooden tip glowing ember red, dark smoky hut background, warm firelight, shallow depth of field, photorealistic 35mm macro shot",
+      "motion_prompt": "Hands spin the vertical wooden stick against the base wood as a thin wisp of smoke rises and the tip glows bright ember red",
+      "camera_movement": "macro slow push-in",
+      "narration": "እናም በትንሽዬ እንጨት አይኑ አጠገብ መጠበስ ነበረበት።",
+      "english_subtitle": "His skin beside his eyes had to be seared with a small wooden stick.",
+      "sound_design": "SFX: dry wood-on-wood friction rubbing sound. Mix: layer friction SFX and rising cue M02 underneath narration.",
+      "seed": null
+    },
+    {
+      "id": "S05",
+      "duration_s": 8,
+      "narrative_purpose": "Show the glowing ember-tipped stick approaching the temple in tight focus so the act is implied without graphic anatomy distortion",
+      "location": "Beto, Gofa Zone, Southern Ethiopia (interior dim hut)",
+      "characters": [
+        "YOUNG_FATHER"
+      ],
+      "image_prompt": "Cinematic close-up three-quarter profile of a 15-year-old Ethiopian boy with short black hair and a worn off-white homespun cotton tunic, eyes squeezed tightly shut in anticipation and pain, a short wooden stick with a glowing red ember tip held inches away near his temple between eye and ear, small wisp of smoke, warm firelight, 35mm film grain",
+      "motion_prompt": "Subtle push-in as the glowing red stick tip moves closer toward the boy's temple while his jaw tightens and eyes stay squeezed shut",
+      "camera_movement": "slow close push-in",
+      "narration": "የእንጨቱ ጫፉ ቀልቶ ፍም ሲመስልም በሁለቱም ጎን፣ በዓይኑና በጆሮው መካከል፣ በቆዳው ላይ አተሙት።",
+      "english_subtitle": "When the tip glowed like a red ember, they branded it onto his skin on both sides—right between his eye and his ear.",
+      "sound_design": "SFX: brief ember hiss and muted wince cue. Mix: transition into quieter room tone at the end of the shot as cue M02 settles.",
+      "seed": null
+    },
+    {
+      "id": "S06",
+      "duration_s": 8,
+      "narrative_purpose": "Show the permanent healed scars on both temples of the older father and introduce the poverty and illiteracy fingerprint metaphor",
+      "location": "Present day (natural light near window)",
+      "characters": [
+        "OLDER_FATHER"
+      ],
+      "image_prompt": "Intimate cinematic portrait close-up of an Ethiopian man in his late 50s with short salt-and-pepper hair wearing a dark traditional cotton gabi over a simple collared shirt, weathered textured skin, two small symmetrical healed circular burn scars clearly visible on both left and right temples midway between each eye and ear, soft directional natural window light, calm resilient expression, 35mm photography",
+      "motion_prompt": "Slow portrait push-in as the older Ethiopian man turns his head slightly from three-quarter angle toward the camera, natural light catching both healed circular temple scars",
+      "camera_movement": "slow push-in",
+      "narration": "ታድያ ጠባሳው እስከ ዛሬ ድረስ ከፊቱ አልጠፋም። ምክንያቱም ድህነትና አለማወቅ አንዴ የጣት አሻራቸውን ካሳረፉብህ በቀላሉ አይታጠብም።",
+      "english_subtitle": "To this day, those scars have never left his face. Because once poverty and illiteracy press their fingerprint onto you, it does not easily wash away.",
+      "sound_design": "Ambience: quiet room tone. Mix: bring in music cue M03 gently beneath steady Amharic narration.",
+      "seed": null
+    },
+    {
+      "id": "S07",
+      "duration_s": 8,
+      "narrative_purpose": "Show the older father's lifelong hard work fading the scars rather than wiping them out completely",
+      "location": "Highland farmland at dusk",
+      "characters": [
+        "OLDER_FATHER"
+      ],
+      "image_prompt": "Cinematic medium shot of an Ethiopian man in his late 50s with short salt-and-pepper hair and a dark traditional cotton gabi over a simple collared shirt, with two small symmetrical healed circular burn scars visible on both left and right temples midway between each eye and ear, working hard tilling dry rocky highland soil with a traditional wooden-handled hoe at dusk, dust in golden sunset light, 35mm film realism",
+      "motion_prompt": "Medium tracking shot as the older man swings a hoe into dry highland soil and pauses briefly to wipe sweat near his temple in golden dusk light",
+      "camera_movement": "medium tracking shot",
+      "narration": "ያንን ጠባሳ ለማጥፋት አባቴ እድሜ ልኩን ለፍቷል፤ ሆኖም ማደብዘዝ እንጂ ሙሉ በሙሉ ሊያጠፋው አልቻለም።",
+      "english_subtitle": "My father labored his entire life to erase that scar—yet he could only fade it, never wipe it out completely.",
+      "sound_design": "SFX: hoe striking dry soil and steady breath. Mix: keep SFX subtle under narration and music cue M03.",
+      "seed": null
+    },
+    {
+      "id": "S08",
+      "duration_s": 8,
+      "narrative_purpose": "Show the generational handoff of responsibility from the older father to the son, ending on the weathered hand resting on the shoulder for the match cut into S09",
+      "location": "Home doorway at twilight",
+      "characters": [
+        "OLDER_FATHER",
+        "SON_PRESENT"
+      ],
+      "image_prompt": "Cinematic medium shot in a warm-lit doorway at twilight, an Ethiopian man in his late 50s with short salt-and-pepper hair, dark traditional cotton gabi, and healed circular burn scars on both temples midway between eye and ear places a weathered hand firmly on the shoulder of a young Ethiopian man in his early 20s wearing a dark hoodie, warm interior glow against cool twilight, 35mm film still",
+      "motion_prompt": "Slow push-in settling on the older man's weathered hand resting firmly on the young man's shoulder as twilight settles around them",
+      "camera_movement": "slow push-in (hand-to-hand match cut setup)",
+      "narration": "እሱ የራሱን ድርሻ ተሸክሟል፤ አሁን ቀንበሩን የመሸከም ድርሻው የእኔ ነው።",
+      "english_subtitle": "He has carried his share; now the burden of carrying the yoke belongs to me.",
+      "sound_design": "Ambience: quiet evening doorway. Mix: transition smoothly into focused rhythmic pulse of music cue M04 beneath narration.",
+      "seed": null
+    },
+    {
+      "id": "S09",
+      "duration_s": 8,
+      "narrative_purpose": "Open with the young man's hand on his desk matching the S08 shoulder hand placement, showing disciplined late-night effort",
+      "location": "Addis Ababa study desk at night",
+      "characters": [
+        "SON_PRESENT"
+      ],
+      "image_prompt": "Cinematic medium close-up of a young Ethiopian man in his early 20s with short black hair and a dark hoodie working late at night at a wooden desk, his hand resting near an open notebook and pen as laptop screen light and a warm desk lamp illuminate his focused face, shallow depth of field, 35mm cinema still, center framed",
+      "motion_prompt": "Slow push-in as the young man's hand rests on the desk beside his notebook and moves steadily while his eyes stay locked on his work",
+      "camera_movement": "slow push-in (hand-to-hand match cut from S08)",
+      "narration": "ታድያ ስማ ራሴ ጠንክረህ፣ ታግሰህ፣ ትኩረትህን ሰብስበህ፣ ያን አሻራ ለአንዴና ለመጨረሻ ጊዜ ለማጥፋት ወደፊት በፍጥነት ካልተጓዝክ—",
+      "english_subtitle": "So listen to me, self: if you do not stay strong, be patient, gather your focus, and move forward fast to wipe that fingerprint out once and for all—",
+      "sound_design": "SFX: subtle pen or keystrokes. Mix: keep driving pulse of music cue M04 crisp under narration; verify TTS timing on long sentence.",
+      "seed": null
+    },
+    {
+      "id": "S10",
+      "duration_s": 9,
+      "narrative_purpose": "Deliver the final self-warning punchline before cutting to black and appending the 4-second AI disclosure end card",
+      "location": "Dim room at night",
+      "characters": [
+        "SON_PRESENT"
+      ],
+      "image_prompt": "Dramatic tight close-up portrait of a young Ethiopian man in his early 20s with short black hair and a dark hoodie looking directly into the camera lens with fierce determination, high-contrast chiaroscuro lighting with a subtle warm amber edge light on one cheek against deep shadows, 35mm film grain, center framed",
+      "motion_prompt": "Slow push-in as the young man holds steady direct eye contact with the camera while subtle warm amber light flickers along his cheek",
+      "camera_movement": "slow tight push-in",
+      "narration": "እና በሰነፍክበት ቅጽበት ያ የደበዘዘ ጠባሳ ይጠራል፣ ጅራፉንም ትቀምሳለህ።",
+      "english_subtitle": "The moment you slack off, that faded scar will become clear again—and you will taste the whip.",
+      "sound_design": "SFX: sharp low impact accent right on the cut to black. Mix: music cue M05 drops out before the final words so the punchline hits cleanly before the 4-second end card.",
+      "seed": null
+    }
+  ],
+  "export": {
+    "formats": {
+      "vertical": {
+        "width": 1080,
+        "height": 1920
+      },
+      "horizontal": {
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "fps": 24,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "subtitles": {
+      "enabled": true,
+      "language": "en"
+    },
+    "end_card": {
+      "duration_s": 4,
+      "ai_disclosure": "AI-generated heritage short film: visuals, narration, and music were created with AI tools as part of the AI-Content Generation: The Heritage Short challenge."
+    }
+  }
+}
