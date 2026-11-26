@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "character_candidates": {
+    "YOUNG_FATHER": {
+      "candidate": 1,
+      "path": "outputs/keyframes/characters/YOUNG_FATHER/candidate_01_seed_2127.jpg"
+    },
+    "OLDER_FATHER": {
+      "candidate": 1,
+      "path": "outputs/keyframes/characters/OLDER_FATHER/candidate_01_seed_2129.jpg"
+    },
+    "HEALER_ELDER": {
+      "candidate": 2,
+      "path": "outputs/keyframes/characters/HEALER_ELDER/candidate_02_seed_2132.jpg"
+    },
+    "SON_PRESENT": {
+      "candidate": 2,
+      "path": "outputs/keyframes/characters/SON_PRESENT/candidate_02_seed_2134.jpg"
+    }
+  },
+  "shot_character_choices": {
+    "S05": {
+      "status": "existing candidate, not final",
+      "characters": {
+        "YOUNG_FATHER": 1,
+        "HEALER_ELDER": 2
+      }
+    }
+  },
+  "reference_image_input_supported": false
+}
